@@ -1,1 +1,9 @@
-{"offset": 0, "days": {}}
+{
+ "offset": 93684723,
+ "days": {
+  "2026-12-08": {
+   "status": "new",
+   "missing_notified": true
+  }
+ }
+}
