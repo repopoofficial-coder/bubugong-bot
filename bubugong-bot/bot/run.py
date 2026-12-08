@@ -223,7 +223,7 @@ def status_line(day, rec):
 def apply_time_rules(tg, day, rec, now):
     t = now.time()
     s = rec.get("status")
-    if s == "waiting_images" and images_of(day) and images_hash(day) != rec.get("images_hash"):
+    if s in ("editing", "waiting_images") and images_of(day) and images_hash(day) != rec.get("images_hash"):
         rec["status"] = "revised"
         send_preview(tg, day, rec, revised=True)
         s = "revised"
