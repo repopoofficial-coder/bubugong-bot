@@ -1,0 +1,280 @@
+"""부부공 보고 봇: 10분마다 실행되는 한 번의 'tick'.
+
+하루 규칙 (한국 시간)
+  07:30~  오늘 게시물 미리보기를 텔레그램으로 보고 (늦어도 08:00)
+  보고 후 ✅ 올리기  → 즉시 업로드
+           ✏️ 수정    → 수정 내용 접수, 수정본 확인 후 19:00 업로드
+           ⏸ 오늘 쉬기 → 오늘은 올리지 않음
+  10:00까지 무응답  → 자동 업로드
+  21:00까지 수정본 미확인 → 오늘은 올리지 않고 알림
+
+usage: python -m bot.run tick            (GitHub Actions가 10분마다 실행)
+       python -m bot.run tick --now 2026-12-09T08:05   (시간을 정해 시험)
+"""
+import argparse
+import hashlib
+import json
+import os
+import sys
+from datetime import datetime, time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+KST = ZoneInfo("Asia/Seoul")
+ROOT = Path(__file__).resolve().parent.parent
+POSTS = ROOT / "posts"
+STATE_FILE = ROOT / "state" / "state.json"
+
+REPORT_FROM = time(7, 30)
+AUTO_PUBLISH_AT = time(10, 0)
+EVENING_PUBLISH_AT = time(19, 0)
+EDIT_DEADLINE = time(21, 0)
+IMAGE_EXT = {".png", ".jpg", ".jpeg"}
+
+GUIDE_EDIT = ("✏️ 수정할 내용을 보내주세요.\n"
+              "• 캡션을 바꾸려면 → '캡션:' 다음 줄부터 새 캡션 전체\n"
+              "• 이미지를 고쳐야 하면 → '이미지:' 뒤에 고칠 내용\n"
+              "수정본을 확인하시면 오늘 저녁 7시에 올립니다.")
+
+
+# ---------------------------------------------------------------- state
+def load_state():
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    return {"offset": 0, "days": {}}
+
+
+def save_state(st):
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- post files
+def post_dir(day):
+    return POSTS / day
+
+
+def images_of(day):
+    d = post_dir(day)
+    if not d.exists():
+        return []
+    return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGE_EXT)
+
+
+def caption_of(day, rec):
+    if rec.get("caption_override"):
+        return rec["caption_override"]
+    f = post_dir(day) / "caption.txt"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else ""
+
+
+def images_hash(day):
+    h = hashlib.sha256()
+    for p in images_of(day):
+        h.update(p.name.encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- publishing
+def publish(tg, day, rec, reason):
+    """DRY_RUN=1이면 실제로 올리지 않고 알림만. DRY_RUN=0이면 인스타그램에 게시."""
+    imgs = images_of(day)
+    cap = caption_of(day, rec)
+    if os.environ.get("DRY_RUN", "1") != "0":
+        tg.send_message(f"🧪 [테스트 모드] {reason}\n지금 인스타에 업로드됐을 시점입니다. (이미지 {len(imgs)}장, 캡션 {len(cap)}자)")
+        rec["permalink"] = None
+    else:
+        from bot import instagram
+        try:
+            rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day)
+        except Exception as e:  # 실패하면 알리고 /retry 로 다시 시도
+            rec["status"] = "failed"
+            rec["error"] = str(e)[:300]
+            tg.send_message(f"❌ 인스타 업로드 실패 ({reason})\n{rec['error']}\n\n문제를 고친 뒤 /retry 를 보내면 다시 올립니다.")
+            return
+        tg.send_message(f"✅ 인스타 업로드 완료 ({reason})\n{rec['permalink']}")
+    rec["status"] = "published"
+    rec["published_reason"] = reason
+
+
+def token_reminder(tg, st, now):
+    issued = os.environ.get("IG_TOKEN_ISSUED", "")
+    if os.environ.get("DRY_RUN", "1") != "0" or not issued:
+        return
+    try:
+        age = (now.date() - datetime.fromisoformat(issued).date()).days
+    except ValueError:
+        return
+    today = now.strftime("%Y-%m-%d")
+    if age >= 50 and st.get("token_reminded") != today:
+        st["token_reminded"] = today
+        tg.send_message(f"🔑 인스타 토큰이 {age}일째예요 (60일 만료). Meta 앱 대시보드에서 Generate token으로 새로 받아 "
+                        "GitHub Secrets의 IG_TOKEN과 IG_TOKEN_ISSUED(오늘 날짜)를 바꿔 주세요.")
+
+
+# ---------------------------------------------------------------- reporting
+def buttons(day, evening=False):
+    ok = "✅ 저녁 7시에 올리기" if evening else "✅ 지금 올리기"
+    return [{"text": ok, "callback_data": f"ok:{day}"},
+            {"text": "✏️ 수정", "callback_data": f"edit:{day}"},
+            {"text": "⏸ 오늘 쉬기", "callback_data": f"skip:{day}"}]
+
+
+def send_preview(tg, day, rec, revised=False):
+    imgs = images_of(day)
+    tg.send_album([str(p) for p in imgs])
+    head = "✏️ 수정본입니다." if revised else f"📮 {day} 오늘의 게시물 보고"
+    rule = ("확인되면 오늘 저녁 7시에 올립니다." if revised
+            else "10시까지 답이 없으면 자동으로 올립니다.")
+    text = f"{head}\n이미지 {len(imgs)}장 · 캡션 아래\n{rule}\n\n────────\n{caption_of(day, rec)}"
+    if len(text) > 4000:
+        text = text[:3990] + "\n…(생략)"
+    if rec.get("buttons_msg"):
+        tg.remove_buttons(rec["buttons_msg"])
+    rec["buttons_msg"] = tg.send_message(text, buttons(day, evening=revised))
+    rec["images_hash"] = images_hash(day)
+
+
+def report(tg, day, rec, now):
+    if not images_of(day):
+        if not rec.get("missing_notified"):
+            tg.send_message(f"⚠️ {day} 게시물이 아직 준비되지 않았어요. (posts/{day}/ 폴더에 이미지와 caption.txt 필요)")
+            rec["missing_notified"] = True
+        return
+    send_preview(tg, day, rec)
+    rec["status"] = "reported"
+    rec["reported_at"] = now.isoformat(timespec="minutes")
+
+
+# ---------------------------------------------------------------- updates
+def handle_updates(tg, st, today, now):
+    updates = tg.get_updates(st.get("offset", 0))
+    for u in updates:
+        st["offset"] = u["update_id"] + 1
+        if "callback_query" in u:
+            cq = u["callback_query"]
+            chat = str(cq.get("message", {}).get("chat", {}).get("id"))
+            if chat != tg.chat_id:
+                continue
+            action, _, day = cq.get("data", "").partition(":")
+            rec = st["days"].get(day)
+            if day != today or not rec or rec.get("status") in ("published", "skipped", "postponed", "failed"):
+                tg.answer_callback(cq["id"], "이미 처리된 게시물이에요")
+                continue
+            tg.remove_buttons(rec.get("buttons_msg"))
+            if action == "ok":
+                if rec["status"] == "revised":
+                    rec["status"] = "evening"
+                    tg.answer_callback(cq["id"], "저녁 7시에 올릴게요")
+                    tg.send_message("👍 수정본 확인. 오늘 저녁 7시에 올립니다.")
+                else:
+                    tg.answer_callback(cq["id"], "지금 올릴게요")
+                    publish(tg, day, rec, "승인 즉시 업로드")
+            elif action == "edit":
+                rec["status"] = "editing"
+                tg.answer_callback(cq["id"], "수정 내용을 보내주세요")
+                tg.send_message(GUIDE_EDIT)
+            elif action == "skip":
+                rec["status"] = "skipped"
+                tg.answer_callback(cq["id"], "오늘은 쉬어요")
+                tg.send_message("⏸ 오늘 게시물은 올리지 않습니다.")
+        elif "message" in u:
+            m = u["message"]
+            if str(m.get("chat", {}).get("id")) != tg.chat_id:
+                continue
+            text = (m.get("text") or "").strip()
+            rec = st["days"].get(today)
+            if text.startswith("/retry") and rec and rec.get("status") == "failed":
+                publish(tg, today, rec, "재시도")
+                continue
+            if not rec or rec.get("status") not in ("editing", "waiting_images", "revised"):
+                if text.startswith("/status"):
+                    tg.send_message(status_line(today, rec))
+                continue
+            if text.startswith("캡션:"):
+                new_cap = text[len("캡션:"):].strip()
+                if not new_cap:
+                    tg.send_message("캡션이 비어 있어요. '캡션:' 다음 줄에 새 캡션 전체를 보내주세요.")
+                    continue
+                rec["caption_override"] = new_cap
+                rec["status"] = "revised"
+                send_preview(tg, today, rec, revised=True)
+            elif text.startswith("이미지:"):
+                rec.setdefault("image_requests", []).append({"at": now.isoformat(timespec="minutes"),
+                                                             "text": text[len("이미지:"):].strip()})
+                rec["status"] = "waiting_images"
+                tg.send_message("🖼 이미지 수정 요청 접수. 수정본이 준비되면 다시 보내드릴게요.")
+            else:
+                tg.send_message("'캡션:' 또는 '이미지:'로 시작해서 보내주세요.")
+
+
+def status_line(day, rec):
+    if not rec:
+        return f"{day}: 아직 보고 전"
+    names = {"reported": "보고 후 답 대기 (10시 자동 업로드)", "editing": "수정 내용 대기",
+             "waiting_images": "이미지 수정본 대기", "revised": "수정본 확인 대기",
+             "evening": "저녁 7시 업로드 예정", "published": "업로드 완료", "skipped": "오늘 쉼",
+             "postponed": "오늘은 올리지 않음(수정 미확인)", "failed": "업로드 실패 (/retry 로 재시도)"}
+    return f"{day}: {names.get(rec.get('status'), rec.get('status'))}"
+
+
+# ---------------------------------------------------------------- time rules
+def apply_time_rules(tg, day, rec, now):
+    t = now.time()
+    s = rec.get("status")
+    if s == "waiting_images" and images_of(day) and images_hash(day) != rec.get("images_hash"):
+        rec["status"] = "revised"
+        send_preview(tg, day, rec, revised=True)
+        s = "revised"
+    if s == "reported" and t >= AUTO_PUBLISH_AT:
+        tg.remove_buttons(rec.get("buttons_msg"))
+        publish(tg, day, rec, "10시까지 답이 없어 자동 업로드")
+    elif s == "evening" and t >= EVENING_PUBLISH_AT:
+        publish(tg, day, rec, "수정본 저녁 업로드")
+    elif s in ("editing", "waiting_images", "revised") and t >= EDIT_DEADLINE:
+        tg.remove_buttons(rec.get("buttons_msg"))
+        rec["status"] = "postponed"
+        tg.send_message("🌙 수정본이 확인되지 않아 오늘은 올리지 않았어요. 내일 다시 보고드릴게요.")
+
+
+# ---------------------------------------------------------------- tick
+def tick(tg, now):
+    st = load_state()
+    day = now.strftime("%Y-%m-%d")
+    rec = st["days"].setdefault(day, {"status": "new"})
+    if rec["status"] == "new" and now.time() >= REPORT_FROM:
+        report(tg, day, rec, now)
+    handle_updates(tg, st, day, now)
+    apply_time_rules(tg, day, st["days"][day], now)
+    token_reminder(tg, st, now)
+    save_state(st)
+    return st
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["tick", "test", "iginfo"])
+    ap.add_argument("--now", help="KST time like 2026-12-09T08:05 (for testing)")
+    a = ap.parse_args(argv)
+    from bot.telegram import from_env
+    tg = from_env()
+    now = datetime.fromisoformat(a.now).replace(tzinfo=KST) if a.now else datetime.now(KST)
+    if a.cmd == "test":
+        tg.send_message("👋 부부공 보고봇 연결 성공! 매일 아침 8시 전에 게시물을 보고드릴게요.")
+        return
+    if a.cmd == "iginfo":
+        from bot import instagram
+        try:
+            info = instagram.me()
+            tg.send_message(f"📸 인스타 연결 확인: @{info.get('username')} (id {info.get('user_id')})\n"
+                            f"모드: {'실제 업로드' if os.environ.get('DRY_RUN', '1') == '0' else '테스트(업로드 안 함)'}")
+        except Exception as e:
+            tg.send_message(f"❌ 인스타 연결 실패: {e}")
+            raise
+        return
+    tick(tg, now)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
