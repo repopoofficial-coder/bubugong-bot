@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: "tick = 평소 동작, test = 연결 확인 메시지만 보내기"
-        default: test
+        description: "test = 텔레그램 연결 확인, iginfo = 인스타 연결 확인, tick = 평소 동작"
+        default: iginfo
         type: choice
-        options: [test, tick]
+        options: [iginfo, test, tick]
 
 concurrency:
   group: bubugong-bot
@@ -19,33 +19,50 @@ concurrency:
 
 permissions:
   contents: write
-  
-defaults:
-  run:
-    working-directory: bubugong-bot
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests pillow
+      - name: Find bot folder
+        id: find
+        run: |
+          RUNPY=$(find . -path ./.git -prune -o -path '*/bot/run.py' -print | head -1)
+          if [ -z "$RUNPY" ]; then
+            echo "::error::bot/run.py 를 찾지 못했습니다. bot 폴더를 업로드하세요."
+            find . -path ./.git -prune -o -type f -print | sort | head -60
+            exit 1
+          fi
+          echo "dir=$(dirname "$(dirname "$RUNPY")")" >> "$GITHUB_OUTPUT"
+          git config --global user.name "bubugong-bot"
+          git config --global user.email "bot@users.noreply.github.com"
       - name: Run bot
+        working-directory: ${{ steps.find.outputs.dir }}
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          DRY_RUN: "1"
-        run: python -m bot.run ${{ github.event.inputs.cmd || 'tick' }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN_ISSUED: ${{ secrets.IG_TOKEN_ISSUED }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IMAGE_BASE_URL: ${{ vars.IMAGE_BASE_URL }}
+          DRY_RUN: ${{ vars.DRY_RUN || '1' }}
+        run: |
+          touch bot/__init__.py
+          mkdir -p state posts
+          python -m bot.run ${{ github.event.inputs.cmd || 'tick' }}
       - name: Save state
+        if: always()
+        working-directory: ${{ steps.find.outputs.dir }}
         run: |
           if [ -n "$(git status --porcelain state)" ]; then
-            git config user.name "bubugong-bot"
-            git config user.email "bot@users.noreply.github.com"
             git add state
             git commit -m "bot state $(TZ=Asia/Seoul date +%F_%H:%M)"
+            git pull --rebase --autostash || true
             git push
           fi
