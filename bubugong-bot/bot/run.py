@@ -78,18 +78,39 @@ def images_hash(day):
 
 # ---------------------------------------------------------------- publishing
 def publish(tg, day, rec, reason):
-    """세션 1: DRY_RUN(기본)에서는 실제로 올리지 않고 알림만. 세션 2에서 인스타 업로드로 교체."""
+    """DRY_RUN=1이면 실제로 올리지 않고 알림만. DRY_RUN=0이면 인스타그램에 게시."""
     imgs = images_of(day)
     cap = caption_of(day, rec)
-    if os.environ.get("DRY_RUN", "1") == "1":
+    if os.environ.get("DRY_RUN", "1") != "0":
         tg.send_message(f"🧪 [테스트 모드] {reason}\n지금 인스타에 업로드됐을 시점입니다. (이미지 {len(imgs)}장, 캡션 {len(cap)}자)")
         rec["permalink"] = None
     else:
-        from bot import instagram  # 세션 2
-        rec["permalink"] = instagram.publish(imgs, cap)
-        tg.send_message(f"✅ 업로드 완료 ({reason})\n{rec['permalink']}")
+        from bot import instagram
+        try:
+            rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day)
+        except Exception as e:  # 실패하면 알리고 /retry 로 다시 시도
+            rec["status"] = "failed"
+            rec["error"] = str(e)[:300]
+            tg.send_message(f"❌ 인스타 업로드 실패 ({reason})\n{rec['error']}\n\n문제를 고친 뒤 /retry 를 보내면 다시 올립니다.")
+            return
+        tg.send_message(f"✅ 인스타 업로드 완료 ({reason})\n{rec['permalink']}")
     rec["status"] = "published"
     rec["published_reason"] = reason
+
+
+def token_reminder(tg, st, now):
+    issued = os.environ.get("IG_TOKEN_ISSUED", "")
+    if os.environ.get("DRY_RUN", "1") != "0" or not issued:
+        return
+    try:
+        age = (now.date() - datetime.fromisoformat(issued).date()).days
+    except ValueError:
+        return
+    today = now.strftime("%Y-%m-%d")
+    if age >= 50 and st.get("token_reminded") != today:
+        st["token_reminded"] = today
+        tg.send_message(f"🔑 인스타 토큰이 {age}일째예요 (60일 만료). Meta 앱 대시보드에서 Generate token으로 새로 받아 "
+                        "GitHub Secrets의 IG_TOKEN과 IG_TOKEN_ISSUED(오늘 날짜)를 바꿔 주세요.")
 
 
 # ---------------------------------------------------------------- reporting
@@ -138,7 +159,7 @@ def handle_updates(tg, st, today, now):
                 continue
             action, _, day = cq.get("data", "").partition(":")
             rec = st["days"].get(day)
-            if day != today or not rec or rec.get("status") in ("published", "skipped", "postponed"):
+            if day != today or not rec or rec.get("status") in ("published", "skipped", "postponed", "failed"):
                 tg.answer_callback(cq["id"], "이미 처리된 게시물이에요")
                 continue
             tg.remove_buttons(rec.get("buttons_msg"))
@@ -164,6 +185,9 @@ def handle_updates(tg, st, today, now):
                 continue
             text = (m.get("text") or "").strip()
             rec = st["days"].get(today)
+            if text.startswith("/retry") and rec and rec.get("status") == "failed":
+                publish(tg, today, rec, "재시도")
+                continue
             if not rec or rec.get("status") not in ("editing", "waiting_images", "revised"):
                 if text.startswith("/status"):
                     tg.send_message(status_line(today, rec))
@@ -191,7 +215,7 @@ def status_line(day, rec):
     names = {"reported": "보고 후 답 대기 (10시 자동 업로드)", "editing": "수정 내용 대기",
              "waiting_images": "이미지 수정본 대기", "revised": "수정본 확인 대기",
              "evening": "저녁 7시 업로드 예정", "published": "업로드 완료", "skipped": "오늘 쉼",
-             "postponed": "오늘은 올리지 않음(수정 미확인)"}
+             "postponed": "오늘은 올리지 않음(수정 미확인)", "failed": "업로드 실패 (/retry 로 재시도)"}
     return f"{day}: {names.get(rec.get('status'), rec.get('status'))}"
 
 
@@ -223,13 +247,14 @@ def tick(tg, now):
         report(tg, day, rec, now)
     handle_updates(tg, st, day, now)
     apply_time_rules(tg, day, st["days"][day], now)
+    token_reminder(tg, st, now)
     save_state(st)
     return st
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "test"])
+    ap.add_argument("cmd", choices=["tick", "test", "iginfo"])
     ap.add_argument("--now", help="KST time like 2026-12-09T08:05 (for testing)")
     a = ap.parse_args(argv)
     from bot.telegram import from_env
@@ -237,6 +262,16 @@ def main(argv=None):
     now = datetime.fromisoformat(a.now).replace(tzinfo=KST) if a.now else datetime.now(KST)
     if a.cmd == "test":
         tg.send_message("👋 부부공 보고봇 연결 성공! 매일 아침 8시 전에 게시물을 보고드릴게요.")
+        return
+    if a.cmd == "iginfo":
+        from bot import instagram
+        try:
+            info = instagram.me()
+            tg.send_message(f"📸 인스타 연결 확인: @{info.get('username')} (id {info.get('user_id')})\n"
+                            f"모드: {'실제 업로드' if os.environ.get('DRY_RUN', '1') == '0' else '테스트(업로드 안 함)'}")
+        except Exception as e:
+            tg.send_message(f"❌ 인스타 연결 실패: {e}")
+            raise
         return
     tick(tg, now)
 
