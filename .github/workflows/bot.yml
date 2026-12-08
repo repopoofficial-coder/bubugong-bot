@@ -19,6 +19,10 @@ concurrency:
 
 permissions:
   contents: write
+  
+defaults:
+  run:
+    working-directory: bubugong-bot
 
 jobs:
   run:
