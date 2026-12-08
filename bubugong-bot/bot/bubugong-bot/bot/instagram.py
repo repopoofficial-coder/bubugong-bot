@@ -1,0 +1,153 @@
+"""Instagram API with Instagram Login: 캐러셀(또는 단일 이미지) 게시.
+
+필요한 값 (GitHub Secrets / 환경변수)
+  IG_TOKEN         앱 대시보드에서 받은 토큰
+                   - 통합 로그인(Unified login, 새 앱): 만료 없는 시스템 사용자 토큰 → IG_USER_ID 필요
+                   - Instagram 로그인(구 앱): 60일 토큰
+  IG_USER_ID       (통합 로그인일 때) 인스타 계정 ID 숫자. 있으면 graph.facebook.com 사용
+  IMAGE_BASE_URL   (선택) 이미지 공개 주소의 앞부분. 비우면 이 저장소(공개)의
+                   raw.githubusercontent.com 주소를 씁니다.
+  IG_API_VERSION   (선택) 기본 v25.0
+
+흐름: PNG → JPEG 변환 → 저장소 media/ 폴더에 커밋·푸시(공개 주소 생성)
+      → 이미지 컨테이너 → 캐러셀 컨테이너(캡션) → 처리 완료 대기 → 게시 → 링크 반환
+"""
+import hashlib
+import os
+import subprocess
+import time
+from pathlib import Path
+
+import requests
+
+IG_HOST = "https://graph.instagram.com"
+FB_HOST = "https://graph.facebook.com"
+
+
+def _host():
+    return FB_HOST if os.environ.get("IG_USER_ID", "").strip() else IG_HOST
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _ver():
+    return os.environ.get("IG_API_VERSION", "v25.0")
+
+
+def _token():
+    return os.environ["IG_TOKEN"]
+
+
+def _get(path, **params):
+    params["access_token"] = _token()
+    r = requests.get(f"{_host()}/{_ver()}/{path}", params=params, timeout=60)
+    return _check(r)
+
+
+def _post(path, **data):
+    data["access_token"] = _token()
+    r = requests.post(f"{_host()}/{_ver()}/{path}", data=data, timeout=60)
+    return _check(r)
+
+
+def _check(r):
+    try:
+        body = r.json()
+    except ValueError:
+        raise RuntimeError(f"Instagram HTTP {r.status_code}: {r.text[:200]}")
+    if r.status_code >= 400 or "error" in body:
+        err = body.get("error", {})
+        raise RuntimeError(f"Instagram 오류: {err.get('message', body)} (code {err.get('code')})")
+    return body
+
+
+def me():
+    """토큰 확인: {'user_id': ..., 'username': ...}"""
+    uid = os.environ.get("IG_USER_ID", "").strip()
+    if uid:  # 통합 로그인: 시스템 사용자 토큰 + 인스타 계정 ID
+        info = _get(uid, fields="id,username")
+        return {"user_id": info.get("id", uid), "username": info.get("username")}
+    try:
+        return _get("me", fields="user_id,username")
+    except RuntimeError as e:
+        raise RuntimeError(f"{e} — 통합 로그인 토큰이면 GitHub Secrets에 IG_USER_ID(인스타 계정 ID 숫자)를 추가하세요")
+
+
+# ---------------------------------------------------------------- images → public URLs
+def _git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def to_jpeg(images, day):
+    from PIL import Image
+    out_dir = ROOT / "media" / day
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outs = []
+    for i, p in enumerate(images, 1):
+        data = Path(p).read_bytes()
+        tag = hashlib.sha256(data).hexdigest()[:10]
+        dst = out_dir / f"{i:02d}_{tag}.jpg"
+        if not dst.exists():
+            im = Image.open(p).convert("RGB")
+            im.save(dst, "JPEG", quality=92, optimize=True)
+        outs.append(dst)
+    return outs
+
+
+def public_urls(jpgs):
+    base = os.environ.get("IMAGE_BASE_URL", "").rstrip("/")
+    rel = [p.relative_to(ROOT).as_posix() for p in jpgs]
+    if not base:
+        repo = os.environ["GITHUB_REPOSITORY"]
+        branch = os.environ.get("GITHUB_REF_NAME", "main")
+        prefix = _git("rev-parse", "--show-prefix")  # 저장소 안의 하위 폴더 경로
+        base = f"https://raw.githubusercontent.com/{repo}/{branch}/{prefix}".rstrip("/")
+    # 커밋·푸시해서 공개 주소에 올림
+    _git("add", *rel)
+    if _git("status", "--porcelain", "media"):
+        _git("commit", "-m", f"media {jpgs[0].parent.name}")
+        _git("push")
+    urls = [f"{base}/{r}" for r in rel]
+    for u in urls:  # 공개 주소가 열릴 때까지 최대 2분 대기
+        for _ in range(24):
+            if requests.head(u, timeout=20).status_code == 200:
+                break
+            time.sleep(5)
+        else:
+            raise RuntimeError(f"이미지 공개 주소가 열리지 않습니다: {u} (저장소가 공개인지 확인)")
+    return urls
+
+
+# ---------------------------------------------------------------- publishing
+def _wait_ready(container_id, tries=30):
+    for _ in range(tries):
+        st = _get(container_id, fields="status_code").get("status_code")
+        if st == "FINISHED":
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram 컨테이너 상태 {st}")
+        time.sleep(4)
+    raise RuntimeError("Instagram 처리 대기 시간 초과")
+
+
+def publish(images, caption, day="post"):
+    if not images:
+        raise RuntimeError("올릴 이미지가 없습니다")
+    if len(images) > 10:
+        raise RuntimeError("캐러셀은 최대 10장입니다")
+    ig = me()["user_id"]
+    urls = public_urls(to_jpeg(images, day))
+    if len(urls) == 1:
+        cid = _post(f"{ig}/media", image_url=urls[0], caption=caption)["id"]
+    else:
+        children = []
+        for u in urls:
+            children.append(_post(f"{ig}/media", image_url=u, is_carousel_item="true")["id"])
+        for c in children:
+            _wait_ready(c)
+        cid = _post(f"{ig}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+    _wait_ready(cid)
+    media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
+    try:
+        return _get(media_id, fields="permalink").get("permalink") or f"https://www.instagram.com/ (media {media_id})"
+    except RuntimeError:
+        return f"(게시 완료, media id {media_id})"
