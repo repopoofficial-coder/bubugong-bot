@@ -1,5 +1,5 @@
 {
- "offset": 93684723,
+ "offset": 93684726,
  "days": {
   "2026-12-08": {
    "status": "new",
@@ -7,8 +7,8 @@
   },
   "2026-12-09": {
    "status": "revised",
-   "buttons_msg": 20,
-   "images_hash": "58d9bccb7c138ec5",
+   "buttons_msg": 29,
+   "images_hash": "4c1fbb31e235fa82",
    "reported_at": "2026-12-09T07:45+09:00"
   }
  }
