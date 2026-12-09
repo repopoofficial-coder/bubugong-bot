@@ -150,6 +150,7 @@ def report(tg, day, rec, now):
 # ---------------------------------------------------------------- updates
 def handle_updates(tg, st, today, now):
     updates = tg.get_updates(st.get("offset", 0))
+    print(f"telegram updates: {len(updates)} (offset {st.get('offset', 0)})")
     for u in updates:
         st["offset"] = u["update_id"] + 1
         if "callback_query" in u:
@@ -254,7 +255,7 @@ def tick(tg, now):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "test", "iginfo"])
+    ap.add_argument("cmd", choices=["tick", "test", "iginfo", "preview"])
     ap.add_argument("--now", help="KST time like 2026-12-09T08:05 (for testing)")
     a = ap.parse_args(argv)
     from bot.telegram import from_env
@@ -272,6 +273,20 @@ def main(argv=None):
         except Exception as e:
             tg.send_message(f"❌ 인스타 연결 실패: {e}")
             raise
+        return
+    if a.cmd == "preview":  # 오늘 게시물(현재 이미지)을 수정본으로 다시 보내기
+        st = load_state()
+        day = now.strftime("%Y-%m-%d")
+        rec = st["days"].setdefault(day, {"status": "new"})
+        handle_updates(tg, st, day, now)
+        if not images_of(day):
+            tg.send_message(f"⚠️ {day} 게시물 폴더가 비어 있어요.")
+        elif rec.get("status") in ("published", "skipped"):
+            tg.send_message(f"ℹ️ {day} 게시물은 이미 처리됐어요 ({rec['status']}).")
+        else:
+            rec["status"] = "revised"
+            send_preview(tg, day, rec, revised=True)
+        save_state(st)
         return
     tick(tg, now)
 

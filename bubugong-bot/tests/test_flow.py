@@ -180,3 +180,12 @@ def test_missing_post_notifies_once(sandbox):
     R.tick(tg, at("07:40"))
     assert sum("준비되지 않았어요" in t for _, t, _ in tg.sent) == 1
     assert status() == "new"
+
+
+def test_preview_resends_as_revised(monkeypatch):
+    tg = FakeTG()
+    monkeypatch.setattr("bot.telegram.from_env", lambda: tg)
+    R.main(["preview", "--now", "2026-12-09T10:58"])
+    st = R.load_state()
+    assert st["days"][DAY]["status"] == "revised"
+    assert tg.albums and any("수정본" in t for _, t, _ in tg.sent)

@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: "test = 텔레그램 연결 확인, iginfo = 인스타 연결 확인, tick = 평소 동작"
+        description: "test = 텔레그램 연결 확인, iginfo = 인스타 연결 확인, tick = 평소 동작, preview = 오늘 게시물 다시 보내기"
         default: iginfo
         type: choice
-        options: [iginfo, test, tick]
+        options: [iginfo, test, tick, preview]
 
 concurrency:
   group: bubugong-bot
