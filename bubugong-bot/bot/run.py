@@ -1,7 +1,7 @@
 """부부공 보고 봇: 10분마다 실행되는 한 번의 'tick'.
 
 하루 규칙 (한국 시간)
-  07:30~  오늘 게시물 미리보기를 텔레그램으로 보고 (늦어도 08:00)
+  06:30~  오늘 게시물 미리보기를 텔레그램으로 보고 → 11:00까지 답 없으면 자동 업로드
   보고 후 ✅ 올리기  → 즉시 업로드
            ✏️ 수정    → 수정 내용 접수, 수정본 확인 후 19:00 업로드
            ⏸ 오늘 쉬기 → 오늘은 올리지 않음
@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "posts"
 STATE_FILE = ROOT / "state" / "state.json"
 
-REPORT_FROM = time(7, 30)
-AUTO_PUBLISH_AT = time(10, 0)
+REPORT_FROM = time(6, 30)
+AUTO_PUBLISH_AT = time(11, 0)
 EVENING_PUBLISH_AT = time(19, 0)
 EDIT_DEADLINE = time(21, 0)
 IMAGE_EXT = {".png", ".jpg", ".jpeg"}
@@ -210,7 +210,7 @@ def send_preview(tg, day, rec, revised=False):
     tg.send_album([str(p) for p in imgs])
     head = "✏️ 수정본입니다." if revised else f"📮 {day} 오늘의 게시물 보고"
     rule = ("확인되면 오늘 저녁 7시에 올립니다." if revised
-            else "10시까지 답이 없으면 자동으로 올립니다.")
+            else "11시까지 답이 없으면 자동으로 올립니다.")
     text = f"{head}\n이미지 {len(imgs)}장 · 캡션 아래\n{rule}\n\n────────\n{caption_of(day, rec)}"
     if comment_of(day):
         text += f"\n\n💬 첫 댓글\n{comment_of(day)}"
@@ -307,7 +307,7 @@ def handle_updates(tg, st, today, now):
 def status_line(day, rec):
     if not rec:
         return f"{day}: 아직 보고 전"
-    names = {"reported": "보고 후 답 대기 (10시 자동 업로드)", "editing": "수정 내용 대기",
+    names = {"reported": "보고 후 답 대기 (11시 자동 업로드)", "editing": "수정 내용 대기",
              "waiting_images": "이미지 수정본 대기", "revised": "수정본 확인 대기",
              "evening": "저녁 7시 업로드 예정", "published": "업로드 완료", "skipped": "오늘 쉼",
              "postponed": "오늘은 올리지 않음(수정 미확인)", "failed": "업로드 실패 (/retry 로 재시도)"}
@@ -324,7 +324,7 @@ def apply_time_rules(tg, day, rec, now):
         s = "revised"
     if s == "reported" and t >= AUTO_PUBLISH_AT:
         tg.remove_buttons(rec.get("buttons_msg"))
-        publish(tg, day, rec, "10시까지 답이 없어 자동 업로드")
+        publish(tg, day, rec, "11시까지 답이 없어 자동 업로드")
     elif s == "evening" and t >= EVENING_PUBLISH_AT:
         publish(tg, day, rec, "수정본 저녁 업로드")
     elif s in ("editing", "waiting_images", "revised") and t >= EDIT_DEADLINE:
@@ -357,7 +357,7 @@ def main(argv=None):
     tg = from_env()
     now = datetime.fromisoformat(a.now).replace(tzinfo=KST) if a.now else datetime.now(KST)
     if a.cmd == "test":
-        tg.send_message("👋 부부공 보고봇 연결 성공! 매일 아침 8시 전에 게시물을 보고드릴게요.")
+        tg.send_message("👋 부부공 보고봇 연결 성공! 매일 아침 6시 30분에 게시물을 보고드릴게요.")
         return
     if a.cmd == "iginfo":
         from bot import instagram

@@ -77,20 +77,20 @@ def status():
     return R.load_state()["days"][DAY]["status"]
 
 
-def test_no_report_before_0730():
+def test_no_report_before_0630():
     tg = FakeTG()
-    R.tick(tg, at("07:20"))
+    R.tick(tg, at("06:20"))
     assert tg.albums == [] and status() == "new"
 
 
-def test_silence_publishes_at_10():
+def test_silence_publishes_at_11():
     tg = FakeTG()
     R.tick(tg, at("07:30"))
     assert len(tg.albums) == 1 and status() == "reported"
-    assert "10시까지 답이 없으면" in tg.last()
-    R.tick(tg, at("09:50"))
+    assert "11시까지 답이 없으면" in tg.last()
+    R.tick(tg, at("10:50"))
     assert status() == "reported"
-    R.tick(tg, at("10:00"))
+    R.tick(tg, at("11:00"))
     assert status() == "published" and "자동 업로드" in tg.last()
     n = len(tg.sent)
     R.tick(tg, at("10:10"))
@@ -110,7 +110,7 @@ def test_skip():
     R.tick(tg, at("07:30"))
     tg.press("skip")
     R.tick(tg, at("08:20"))
-    R.tick(tg, at("10:30"))
+    R.tick(tg, at("11:30"))
     assert status() == "skipped"
 
 
@@ -120,7 +120,7 @@ def test_caption_edit_goes_to_evening():
     tg.press("edit")
     R.tick(tg, at("08:10"))
     assert status() == "editing"
-    R.tick(tg, at("10:30"))
+    R.tick(tg, at("11:30"))
     assert status() == "editing"  # 수정 중엔 10시 자동 업로드 안 함
     tg.say("캡션:\n새 캡션입니다")
     R.tick(tg, at("10:40"))

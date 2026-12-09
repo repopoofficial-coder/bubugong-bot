@@ -90,10 +90,10 @@ def test_run_publish_failure_then_retry(monkeypatch):
     monkeypatch.setattr(IG, "publish", flaky)
     tg = FakeTG()
     R.tick(tg, at("07:30"))
-    R.tick(tg, at("10:00"))
+    R.tick(tg, at("11:00"))
     assert status() == "failed" and "업로드 실패" in tg.last()
     tg.say("/retry")
-    R.tick(tg, at("10:30"))
+    R.tick(tg, at("11:30"))
     assert status() == "published" and "instagram.com/p/ok" in tg.last()
 
 
@@ -148,7 +148,7 @@ def test_publish_with_reel_and_report(monkeypatch):
     tg = FakeTG()
     R.tick(tg, at("07:30"))
     assert tg.videos and "분석표" in tg.sent[-1][1] and "릴스" in tg.sent[-1][1]
-    R.tick(tg, at("10:00"))
+    R.tick(tg, at("11:00"))
     rec = R.load_state()["days"][DAY]
     assert rec["status"] == "published" and rec["media_ids"] == ["CAR1", "REEL1"]
     assert rec["report_url"].endswith("a.html") and any("릴스 업로드 완료" in t for _, t, _ in tg.sent)
@@ -162,7 +162,7 @@ def test_reel_failure_keeps_carousel(monkeypatch):
         raise RuntimeError("video too long")
     monkeypatch.setattr(IG, "publish_reel", boom)
     tg = FakeTG()
-    R.tick(tg, at("07:30")); R.tick(tg, at("10:00"))
+    R.tick(tg, at("07:30")); R.tick(tg, at("11:00"))
     assert status() == "published" and any("릴스 업로드 실패" in t for _, t, _ in tg.sent)
 
 

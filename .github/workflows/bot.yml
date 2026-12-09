@@ -2,8 +2,8 @@ name: bubugong-bot
 
 on:
   schedule:
-    - cron: "*/10 22,23,0,1 * * *"   # KST 07:00~10:59
-    - cron: "0,30 2-9 * * *"         # KST 11:00~18:30
+    - cron: "*/10 21,22,23,0,1,2 * * *"   # KST 06:00~11:59
+    - cron: "0,30 3-9 * * *"         # KST 12:00~18:30
     - cron: "*/10 10,11,12 * * *"    # KST 19:00~21:59
   workflow_dispatch:
     inputs:
