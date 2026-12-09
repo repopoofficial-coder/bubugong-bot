@@ -6,9 +6,9 @@
    "missing_notified": true
   },
   "2026-12-09": {
-   "status": "reported",
-   "buttons_msg": 13,
-   "images_hash": "1eeeaf8a35acfa41",
+   "status": "revised",
+   "buttons_msg": 20,
+   "images_hash": "58d9bccb7c138ec5",
    "reported_at": "2026-12-09T07:45+09:00"
   }
  }
