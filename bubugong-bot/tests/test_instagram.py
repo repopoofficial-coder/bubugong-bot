@@ -122,3 +122,89 @@ def test_unified_login_uses_facebook_host(monkeypatch):
     info = instagram.me()
     assert info == {"user_id": "1784", "username": "bubugong"}
     assert calls[0].startswith("https://graph.facebook.com/") and calls[0].endswith("/1784")
+
+
+def _setup_post(extra):
+    d = R.POSTS / DAY
+    for name, text in extra.items():
+        (d / name).write_text(text, encoding="utf-8") if isinstance(text, str) else (d / name).write_bytes(text)
+
+
+def test_publish_with_reel_and_report(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    _setup_post({"reel.mp4": b"vid", "report.txt": "https://x.github.io/r/a.html", "comment.txt": "#부부공"})
+
+    def pub(imgs, cap, day, comment=None):
+        IG.LAST_MEDIA_ID = "CAR1"
+        assert comment == "#부부공"
+        return "https://www.instagram.com/p/car/"
+
+    def reel(path, cap, day, comment=None):
+        IG.LAST_MEDIA_ID = "REEL1"
+        return "https://www.instagram.com/reel/r/"
+    monkeypatch.setattr(IG, "publish", pub)
+    monkeypatch.setattr(IG, "publish_reel", reel)
+    monkeypatch.setattr(IG, "list_comments", lambda mid: [])
+    tg = FakeTG()
+    R.tick(tg, at("07:30"))
+    assert tg.videos and "분석표" in tg.sent[-1][1] and "릴스" in tg.sent[-1][1]
+    R.tick(tg, at("10:00"))
+    rec = R.load_state()["days"][DAY]
+    assert rec["status"] == "published" and rec["media_ids"] == ["CAR1", "REEL1"]
+    assert rec["report_url"].endswith("a.html") and any("릴스 업로드 완료" in t for _, t, _ in tg.sent)
+
+
+def test_reel_failure_keeps_carousel(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    _setup_post({"reel.mp4": b"vid"})
+    monkeypatch.setattr(IG, "publish", lambda *a, **k: "https://www.instagram.com/p/car/")
+    def boom(*a, **k):
+        raise RuntimeError("video too long")
+    monkeypatch.setattr(IG, "publish_reel", boom)
+    tg = FakeTG()
+    R.tick(tg, at("07:30")); R.tick(tg, at("10:00"))
+    assert status() == "published" and any("릴스 업로드 실패" in t for _, t, _ in tg.sent)
+
+
+def test_comment_keyword_sends_dm_once(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    st = {"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "https://r/a.html",
+                                       "published_at": "2026-12-09T10:00"}}}
+    R.save_state(st)
+    comments = [{"id": "c1", "text": "분석표 부탁해요!"}, {"id": "c2", "text": "좋은 정보 감사"},
+                {"id": "c3", "text": "분 석 표"}]
+    dms, replies = [], []
+    monkeypatch.setattr(IG, "list_comments", lambda mid: comments)
+    monkeypatch.setattr(IG, "private_reply", lambda cid, text: dms.append((cid, text)))
+    monkeypatch.setattr(IG, "reply_comment", lambda cid, text: replies.append(cid))
+    tg = FakeTG()
+    R.tick(tg, at("11:00"))
+    assert [d[0] for d in dms] == ["c1", "c3"] and "https://r/a.html" in dms[0][1]
+    assert replies == ["c1", "c3"] and "DM 2건" in tg.last()
+    R.tick(tg, at("12:00"))
+    assert len(dms) == 2  # 같은 댓글에 두 번 보내지 않음
+
+
+def test_comment_dm_error_reported_once_per_day(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    R.save_state({"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "u",
+                                               "published_at": "2026-12-09T10:00"}}})
+    n = {"c": 0}
+    def lc(mid):
+        n["c"] += 1
+        return [{"id": f"x{n['c']}", "text": "분석표"}]
+    def fail(cid, text):
+        raise RuntimeError("(#10) Application does not have permission")
+    monkeypatch.setattr(IG, "list_comments", lc)
+    monkeypatch.setattr(IG, "private_reply", fail)
+    tg = FakeTG()
+    R.tick(tg, at("11:00")); R.tick(tg, at("12:00"))
+    errs = [t for _, t, _ in tg.sent if "자동 DM 오류" in t]
+    assert len(errs) == 1 and "permission" in errs[0]
+
+
+def test_dry_run_skips_comments(monkeypatch):
+    R.save_state({"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "u",
+                                               "published_at": "2026-12-09T10:00"}}})
+    monkeypatch.setattr(IG, "list_comments", lambda mid: (_ for _ in ()).throw(AssertionError("called")))
+    R.tick(FakeTG(), at("11:00"))

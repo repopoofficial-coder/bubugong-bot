@@ -118,6 +118,9 @@ def public_urls(jpgs):
 
 
 # ---------------------------------------------------------------- publishing
+LAST_MEDIA_ID = None
+
+
 def _wait_ready(container_id, tries=30):
     for _ in range(tries):
         st = _get(container_id, fields="status_code").get("status_code")
@@ -147,6 +150,12 @@ def publish(images, caption, day="post", comment=None):
         cid = _post(f"{ig}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
     _wait_ready(cid)
     media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
+    global LAST_MEDIA_ID
+    LAST_MEDIA_ID = media_id
+    return _finish(media_id, comment)
+
+
+def _finish(media_id, comment):
     note = ""
     if comment:  # 첫 댓글(해시태그 등). 실패해도 게시는 성공으로 둔다
         try:
@@ -159,3 +168,50 @@ def publish(images, caption, day="post", comment=None):
     except RuntimeError:
         link = f"(게시 완료, media id {media_id})"
     return link + note
+
+
+# ---------------------------------------------------------------- reels
+def publish_reel(video, caption, day="post", comment=None):
+    """mp4(1080x1920) → 릴스 게시. 피드에도 공유. 반환: 링크(+첫 댓글 메모)."""
+    global LAST_MEDIA_ID
+    data = Path(video).read_bytes()
+    out_dir = ROOT / "media" / day
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / f"reel_{hashlib.sha256(data).hexdigest()[:10]}.mp4"
+    if not dst.exists():
+        dst.write_bytes(data)
+    url = public_urls([dst])[0]
+    ig = me()["user_id"]
+    cid = _post(f"{ig}/media", media_type="REELS", video_url=url, caption=caption, share_to_feed="true")["id"]
+    _wait_ready(cid, tries=90)  # 영상 처리는 최대 6분 대기
+    media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
+    LAST_MEDIA_ID = media_id
+    return _finish(media_id, comment)
+
+
+# ---------------------------------------------------------------- comments → 분석표 DM
+def list_comments(media_id):
+    """[{'id','text','timestamp','username'?}] 최근 댓글 (최대 100개)."""
+    out, after = [], None
+    for _ in range(2):
+        params = {"fields": "id,text,timestamp,username", "limit": 50}
+        if after:
+            params["after"] = after
+        body = _get(f"{media_id}/comments", **params)
+        out += body.get("data", [])
+        after = body.get("paging", {}).get("cursors", {}).get("after")
+        if not body.get("paging", {}).get("next"):
+            break
+    return out
+
+
+def private_reply(comment_id, text):
+    """댓글 단 사람에게 DM 1회 (댓글 작성 7일 안에만 가능)."""
+    ig = me()["user_id"]
+    r = requests.post(f"{_host()}/{_ver()}/{ig}/messages", params={"access_token": _token()},
+                      json={"recipient": {"comment_id": comment_id}, "message": {"text": text}}, timeout=60)
+    return _check(r)
+
+
+def reply_comment(comment_id, text):
+    return _post(f"{comment_id}/replies", message=text)

@@ -47,6 +47,11 @@ class Telegram:
             ids += [m["message_id"] for m in res]
         return ids
 
+    def send_video(self, path, caption=""):
+        with open(path, "rb") as f:
+            return self._call("sendVideo", {"chat_id": self.chat_id, "caption": caption[:1000],
+                                            "supports_streaming": "true"}, {"video": f})["message_id"]
+
     def remove_buttons(self, message_id):
         try:
             self._call("editMessageReplyMarkup", {"chat_id": self.chat_id, "message_id": message_id,

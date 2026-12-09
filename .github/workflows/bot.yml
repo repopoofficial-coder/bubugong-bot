@@ -33,7 +33,7 @@ jobs:
       - name: Find bot folder
         id: find
         run: |
-          RUNPY=$(find . -path ./.git -prune -o -path '*/bot/run.py' -print | head -1)
+          RUNPY=$(ls ./bubugong-bot/bot/run.py 2>/dev/null || find . -path ./.git -prune -o -path '*/bot/run.py' -print | sort | head -1)
           if [ -z "$RUNPY" ]; then
             echo "::error::bot/run.py 를 찾지 못했습니다. bot 폴더를 업로드하세요."
             find . -path ./.git -prune -o -type f -print | sort | head -60

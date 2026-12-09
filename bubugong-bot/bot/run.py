@@ -93,7 +93,20 @@ def publish(tg, day, rec, reason):
             rec["error"] = str(e)[:300]
             tg.send_message(f"❌ 인스타 업로드 실패 ({reason})\n{rec['error']}\n\n문제를 고친 뒤 /retry 를 보내면 다시 올립니다.")
             return
-        tg.send_message(f"✅ 인스타 업로드 완료 ({reason})\n{rec['permalink']}")
+        rec["media_ids"] = [getattr(instagram, "LAST_MEDIA_ID", None)]
+        msg = f"✅ 인스타 업로드 완료 ({reason})\n{rec['permalink']}"
+        reel = reel_of(day)
+        if reel:  # 릴스는 실패해도 카드뉴스 게시는 성공으로 둔다
+            try:
+                rec["reel_link"] = instagram.publish_reel(str(reel), reel_caption_of(day, rec), day)
+                rec["media_ids"].append(getattr(instagram, "LAST_MEDIA_ID", None))
+                msg += f"\n🎬 릴스 업로드 완료\n{rec['reel_link']}"
+            except Exception as e:
+                msg += f"\n⚠️ 릴스 업로드 실패: {str(e)[:200]}"
+        rec["media_ids"] = [m for m in rec["media_ids"] if m]
+        rec["report_url"] = report_url_of(day)
+        rec["published_at"] = datetime.now(KST).isoformat(timespec="minutes")
+        tg.send_message(msg)
     rec["status"] = "published"
     rec["published_reason"] = reason
 
@@ -126,6 +139,72 @@ def comment_of(day):
     return f.read_text(encoding="utf-8").strip() if f.exists() else ""
 
 
+def reel_of(day):
+    f = post_dir(day) / "reel.mp4"
+    return f if f.exists() else None
+
+
+def reel_caption_of(day, rec):
+    f = post_dir(day) / "reel_caption.txt"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else caption_of(day, rec)
+
+
+def report_url_of(day):
+    f = post_dir(day) / "report.txt"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else ""
+
+
+DM_TEXT = ("안녕하세요, 부산부동산공부방(부부공)이에요 😊\n요청하신 분석표예요 👉 {url}\n"
+           "궁금한 점은 DM으로 편하게 물어보세요. 같이 공부해요!")
+REPLY_TEXT = "요청하신 자료 DM으로 보내드렸어요 📩 메시지함(요청함)을 확인해 주세요!"
+KEYWORD = "분석표"
+
+
+def handle_comments(tg, st, now):
+    """최근 7일 게시물 댓글에서 '분석표'를 찾아 DM(비공개 답장) + 공개 답글. DRY_RUN=0일 때만."""
+    if os.environ.get("DRY_RUN", "1") != "0":
+        return
+    from bot import instagram
+    done = st.setdefault("dm_done", [])
+    sent, errors = 0, []
+    for day, rec in sorted(st["days"].items()):
+        if rec.get("status") != "published" or not rec.get("report_url") or not rec.get("media_ids"):
+            continue
+        try:
+            age = now - datetime.fromisoformat(rec.get("published_at") or day + "T10:00").replace(tzinfo=KST)
+        except ValueError:
+            continue
+        if age.days >= 7:
+            continue
+        for mid in rec["media_ids"]:
+            try:
+                comments = instagram.list_comments(mid)
+            except Exception as e:
+                errors.append(f"댓글 읽기 실패: {str(e)[:150]}")
+                continue
+            for c in comments:
+                if c["id"] in done or KEYWORD not in (c.get("text") or "").replace(" ", ""):
+                    continue
+                try:
+                    instagram.private_reply(c["id"], DM_TEXT.format(url=rec["report_url"]))
+                    sent += 1
+                except Exception as e:
+                    errors.append(f"DM 실패({c.get('username') or c['id']}): {str(e)[:150]}")
+                    done.append(c["id"])  # 같은 댓글로 계속 실패하지 않게
+                    continue
+                try:
+                    instagram.reply_comment(c["id"], REPLY_TEXT)
+                except Exception as e:
+                    errors.append(f"답글 실패: {str(e)[:120]}")
+                done.append(c["id"])
+    st["dm_done"] = done[-2000:]
+    if sent:
+        tg.send_message(f"📩 분석표 DM {sent}건 보냈어요.")
+    if errors and st.get("dm_error_day") != now.strftime("%Y-%m-%d"):
+        st["dm_error_day"] = now.strftime("%Y-%m-%d")  # 오류 알림은 하루 한 번
+        tg.send_message("⚠️ 분석표 자동 DM 오류\n" + "\n".join(errors[:5]))
+
+
 def send_preview(tg, day, rec, revised=False):
     imgs = images_of(day)
     tg.send_album([str(p) for p in imgs])
@@ -135,6 +214,14 @@ def send_preview(tg, day, rec, revised=False):
     text = f"{head}\n이미지 {len(imgs)}장 · 캡션 아래\n{rule}\n\n────────\n{caption_of(day, rec)}"
     if comment_of(day):
         text += f"\n\n💬 첫 댓글\n{comment_of(day)}"
+    if report_url_of(day):
+        text += f"\n\n📊 분석표 (댓글 '분석표' → 자동 DM)\n{report_url_of(day)}"
+    if reel_of(day):
+        text += "\n\n🎬 같은 내용 릴스도 함께 올라가요 (영상 위)"
+        try:
+            tg.send_video(str(reel_of(day)), "릴스 미리보기")
+        except Exception as e:
+            text += f" — 미리보기 전송 실패: {str(e)[:80]}"
     if len(text) > 4000:
         text = text[:3990] + "\n…(생략)"
     if rec.get("buttons_msg"):
@@ -256,6 +343,7 @@ def tick(tg, now):
     handle_updates(tg, st, day, now)
     apply_time_rules(tg, day, st["days"][day], now)
     token_reminder(tg, st, now)
+    handle_comments(tg, st, now)
     save_state(st)
     return st
 

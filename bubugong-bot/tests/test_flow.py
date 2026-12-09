@@ -26,6 +26,10 @@ class FakeTG:
         self.albums.append(paths)
         return [1]
 
+    def send_video(self, path, caption=""):
+        self.videos = getattr(self, "videos", []) + [path]
+        return 1
+
     def remove_buttons(self, mid):
         self.removed.append(mid)
 
