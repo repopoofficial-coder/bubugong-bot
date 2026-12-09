@@ -11,9 +11,15 @@
    "images_hash": "4c1fbb31e235fa82",
    "reported_at": "2026-12-09T07:45+09:00",
    "note": "고정 게시물 직접 업로드로 대체"
+  },
+  "2026-12-10": {
+   "status": "reported",
+   "buttons_msg": 39,
+   "images_hash": "b38c50331d775ab3",
+   "reported_at": "2026-12-10T06:55+09:00"
   }
  },
  "dm_done": [],
- "reco_day": "2026-12-09",
+ "reco_day": "2026-12-10",
  "reco_seen": []
 }
