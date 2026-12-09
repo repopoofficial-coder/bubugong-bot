@@ -208,3 +208,28 @@ def test_dry_run_skips_comments(monkeypatch):
                                                "published_at": "2026-12-09T10:00"}}})
     monkeypatch.setattr(IG, "list_comments", lambda mid: (_ for _ in ()).throw(AssertionError("called")))
     R.tick(FakeTG(), at("11:00"))
+
+
+def test_reco_links_once_a_day(monkeypatch):
+    monkeypatch.setenv("IG_TOKEN", "x")
+    posts = [{"permalink": f"https://www.instagram.com/p/{i}/", "caption": f"부산 아파트 {i}", "timestamp": "2026-12-08T23:00:00+0000",
+              "comments_count": i} for i in range(15)]
+    posts.append({"permalink": "https://www.instagram.com/p/old/", "caption": "old", "timestamp": "2026-12-01T00:00:00+0000", "comments_count": 0})
+    monkeypatch.setattr(IG, "hashtag_recent", lambda tag: posts)
+    tg = FakeTG()
+    R.tick(tg, at("06:40"))
+    reco = [t for _, t, _ in tg.sent if "좋아요·댓글 추천" in t]
+    assert len(reco) == 1 and "/p/0/" in reco[0] and "/p/old/" not in reco[0] and reco[0].count("instagram.com/p/") == 10
+    R.tick(tg, at("07:40"))
+    assert len([t for _, t, _ in tg.sent if "좋아요·댓글 추천" in t]) == 1
+
+
+def test_reco_fallback_to_hashtag_pages(monkeypatch):
+    monkeypatch.setenv("IG_TOKEN", "x")
+    def boom(tag):
+        raise RuntimeError("Instagram 오류: Unsupported request (code 100)")
+    monkeypatch.setattr(IG, "hashtag_recent", boom)
+    tg = FakeTG()
+    R.tick(tg, at("06:40"))
+    reco = [t for _, t, _ in tg.sent if "좋아요·댓글 추천" in t][0]
+    assert "explore/tags/부산아파트" in reco and "code 100" in reco

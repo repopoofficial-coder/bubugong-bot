@@ -215,3 +215,15 @@ def private_reply(comment_id, text):
 
 def reply_comment(comment_id, text):
     return _post(f"{comment_id}/replies", message=text)
+
+
+# ---------------------------------------------------------------- 좋아요·댓글 추천 (해시태그 최근 게시물)
+def hashtag_recent(tag, limit=25):
+    """해시태그 최근 게시물 [{permalink, caption, timestamp, like_count, comments_count}]. 7일에 해시태그 30개 제한."""
+    ig = me()["user_id"]
+    found = _get("ig_hashtag_search", user_id=ig, q=tag).get("data", [])
+    if not found:
+        return []
+    body = _get(f"{found[0]['id']}/recent_media", user_id=ig, limit=limit,
+                fields="id,permalink,caption,timestamp,like_count,comments_count,media_type")
+    return body.get("data", [])

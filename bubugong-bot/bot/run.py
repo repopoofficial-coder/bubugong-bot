@@ -16,7 +16,7 @@ import hashlib
 import json
 import os
 import sys
-from datetime import datetime, time
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -205,6 +205,46 @@ def handle_comments(tg, st, now):
         tg.send_message("⚠️ 분석표 자동 DM 오류\n" + "\n".join(errors[:5]))
 
 
+RECO_TAGS = ["부산아파트", "부산부동산", "부산임장", "부산내집마련"]
+
+
+def send_reco(tg, st, now):
+    """하루 한 번, 좋아요·댓글 누를 만한 게시물 링크 추천. API가 안 되면 해시태그 페이지 링크로 대신."""
+    today = now.strftime("%Y-%m-%d")
+    if st.get("reco_day") == today or not os.environ.get("IG_TOKEN"):
+        return
+    st["reco_day"] = today
+    seen = st.setdefault("reco_seen", [])
+    picks, err = [], None
+    try:
+        from bot import instagram
+        cut = now - timedelta(hours=48)
+        for tag in RECO_TAGS:
+            for m in instagram.hashtag_recent(tag):
+                link = m.get("permalink")
+                try:
+                    ts = datetime.strptime(m["timestamp"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                except (KeyError, ValueError):
+                    continue
+                if not link or link in seen or ts < cut or link in [p[0] for p in picks]:
+                    continue
+                cap = " ".join((m.get("caption") or "").split())[:40]
+                picks.append((link, cap, m.get("comments_count") or 0, tag))
+    except Exception as e:
+        err = str(e)[:150]
+    picks.sort(key=lambda p: p[2])  # 댓글 적은 글 먼저: 내 댓글이 눈에 띄기 쉬움
+    picks = picks[:10]
+    st["reco_seen"] = (seen + [p[0] for p in picks])[-500:]
+    if picks:
+        lines = [f"{i}. {cap or '(캡션 없음)'}\n{link}" for i, (link, cap, _, _) in enumerate(picks, 1)]
+        tg.send_message("👍 오늘의 좋아요·댓글 추천 (최근 48시간 · 댓글 적은 순)\n\n" + "\n\n".join(lines) +
+                        "\n\n💡 2~3개엔 한 줄 댓글도 달아 주세요. 좋아요는 몰아서 누르지 말고 천천히!")
+    else:
+        links = "\n".join(f"#{t} https://www.instagram.com/explore/tags/{t}/" for t in RECO_TAGS)
+        why = f"\n(자동 추천이 안 돼서 해시태그 페이지로 대신 보내요: {err})" if err else ""
+        tg.send_message("👍 오늘의 좋아요·댓글 추천\n최근 글은 아래 해시태그에서 골라 주세요." + why + "\n\n" + links)
+
+
 def send_preview(tg, day, rec, revised=False):
     imgs = images_of(day)
     tg.send_album([str(p) for p in imgs])
@@ -344,6 +384,8 @@ def tick(tg, now):
     apply_time_rules(tg, day, st["days"][day], now)
     token_reminder(tg, st, now)
     handle_comments(tg, st, now)
+    if now.time() >= REPORT_FROM:
+        send_reco(tg, st, now)
     save_state(st)
     return st
 
