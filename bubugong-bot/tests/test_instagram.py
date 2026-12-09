@@ -66,6 +66,13 @@ def test_carousel_publish(fake_ig, tmp_path):
     assert len(jpgs) == 3
 
 
+def test_first_comment(fake_ig, tmp_path):
+    link = IG.publish(mkimgs(tmp_path / "src", 2), "캡션", "d", comment="#부부공 #부산아파트")
+    posts = [c for c in fake_ig if c[0] == "post"]
+    assert posts[-1][1] == "comments" and posts[-1][2]["message"] == "#부부공 #부산아파트"
+    assert "첫 댓글 등록 완료" in link
+
+
 def test_single_image(fake_ig, tmp_path):
     IG.publish(mkimgs(tmp_path / "src", 1), "하나", "d")
     posts = [c for c in fake_ig if c[0] == "post"]
@@ -75,7 +82,7 @@ def test_single_image(fake_ig, tmp_path):
 def test_run_publish_failure_then_retry(monkeypatch):
     monkeypatch.setenv("DRY_RUN", "0")
     state = {"n": 0}
-    def flaky(imgs, cap, day):
+    def flaky(imgs, cap, day, comment=None):
         state["n"] += 1
         if state["n"] == 1:
             raise RuntimeError("Instagram 오류: token expired")
@@ -93,7 +100,7 @@ def test_run_publish_failure_then_retry(monkeypatch):
 def test_token_reminder(monkeypatch):
     monkeypatch.setenv("DRY_RUN", "0")
     monkeypatch.setenv("IG_TOKEN_ISSUED", "2026-10-15")
-    monkeypatch.setattr(IG, "publish", lambda *a: "x")
+    monkeypatch.setattr(IG, "publish", lambda *a, **k: "x")
     tg = FakeTG()
     R.tick(tg, at("07:30"))
     R.tick(tg, at("07:40"))

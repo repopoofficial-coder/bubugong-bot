@@ -87,7 +87,7 @@ def publish(tg, day, rec, reason):
     else:
         from bot import instagram
         try:
-            rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day)
+            rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day, comment=comment_of(day))
         except Exception as e:  # 실패하면 알리고 /retry 로 다시 시도
             rec["status"] = "failed"
             rec["error"] = str(e)[:300]
@@ -121,6 +121,11 @@ def buttons(day, evening=False):
             {"text": "⏸ 오늘 쉬기", "callback_data": f"skip:{day}"}]
 
 
+def comment_of(day):
+    f = POSTS / day / "comment.txt"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else ""
+
+
 def send_preview(tg, day, rec, revised=False):
     imgs = images_of(day)
     tg.send_album([str(p) for p in imgs])
@@ -128,6 +133,8 @@ def send_preview(tg, day, rec, revised=False):
     rule = ("확인되면 오늘 저녁 7시에 올립니다." if revised
             else "10시까지 답이 없으면 자동으로 올립니다.")
     text = f"{head}\n이미지 {len(imgs)}장 · 캡션 아래\n{rule}\n\n────────\n{caption_of(day, rec)}"
+    if comment_of(day):
+        text += f"\n\n💬 첫 댓글\n{comment_of(day)}"
     if len(text) > 4000:
         text = text[:3990] + "\n…(생략)"
     if rec.get("buttons_msg"):

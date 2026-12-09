@@ -129,7 +129,7 @@ def _wait_ready(container_id, tries=30):
     raise RuntimeError("Instagram 처리 대기 시간 초과")
 
 
-def publish(images, caption, day="post"):
+def publish(images, caption, day="post", comment=None):
     if not images:
         raise RuntimeError("올릴 이미지가 없습니다")
     if len(images) > 10:
@@ -147,7 +147,15 @@ def publish(images, caption, day="post"):
         cid = _post(f"{ig}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
     _wait_ready(cid)
     media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
+    note = ""
+    if comment:  # 첫 댓글(해시태그 등). 실패해도 게시는 성공으로 둔다
+        try:
+            _post(f"{media_id}/comments", message=comment)
+            note = "\n💬 첫 댓글 등록 완료"
+        except RuntimeError as e:
+            note = f"\n⚠️ 첫 댓글 실패: {str(e)[:120]}"
     try:
-        return _get(media_id, fields="permalink").get("permalink") or f"https://www.instagram.com/ (media {media_id})"
+        link = _get(media_id, fields="permalink").get("permalink") or f"(media {media_id})"
     except RuntimeError:
-        return f"(게시 완료, media id {media_id})"
+        link = f"(게시 완료, media id {media_id})"
+    return link + note
