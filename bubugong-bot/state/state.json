@@ -6,10 +6,11 @@
    "missing_notified": true
   },
   "2026-12-09": {
-   "status": "revised",
+   "status": "skipped",
    "buttons_msg": 29,
    "images_hash": "4c1fbb31e235fa82",
-   "reported_at": "2026-12-09T07:45+09:00"
+   "reported_at": "2026-12-09T07:45+09:00",
+   "note": "고정 게시물 직접 업로드로 대체"
   }
  }
 }
