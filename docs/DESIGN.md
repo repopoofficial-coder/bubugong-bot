@@ -1,6 +1,6 @@
 ---
 name: 부산부동산공부방(부부공) 카드뉴스·분석표
-version: 0.1 (샘플 단계, A안/B안 중 확정 전)
+version: 1.0 (2026-12-09 확정) 표지=현재 표지 · 카드뉴스 본문=B안 정돈 · 분석표 웹=A안 지면
 sources: Nutlope/hallmark(바닥 규칙) · VoltAgent/awesome-design-md(WIRED 편집 구조, Ramp 색 배급) · blader/humanizer(문장)
 colors:
   ink: "#111111"        # 글자, 선, 막대
@@ -9,8 +9,8 @@ colors:
   mute: "#6B6B66"       # 보조 글자
   line: "#DEDED8"       # 머리선, 비교 막대
 typography:
-  A_지면: { display: "Noto Serif KR 900", body: "Noto Sans KR 400/700" }
-  B_정돈: { display: "Black Han Sans", body: "Noto Sans KR 400/700" }
+  분석표_웹(A안 지면): { display: "Noto Serif KR 900", body: "Noto Sans KR 400/700" }
+  카드뉴스(표지·본문, B안 정돈): { display: "Black Han Sans", body: "Noto Sans KR 400/700" }
   logo: "A1 잠금 로고(블랙한산스 '부부공' + 노랑 형광펜 + 연필), 하단에만"
 ---
 
@@ -37,3 +37,9 @@ typography:
 
 ## 장 구성 (카드뉴스)
 표지(질문형 제목 + 한 문장) → 사실 1~2장 → 시그니처 데이터 1장 → 공부 포인트 1장 → 정리(볼 것 표 + 분석표 안내).
+
+## 확정 사항 (2026-12-09)
+- 표지: 지금 표지 그대로(노랑 또는 흰 표지, 칩·원 마크·밑줄·하단 로고). 고정 ①만 노랑, 나머지는 노랑/흰 번갈아.
+- 카드뉴스 본문: B안. 제목 블랙한산스, 한 장 한 생각, 시그니처(큰 숫자·막대·노선도) 하나, 하단은 로고 + 쪽수.
+- 분석표 웹페이지: A안. 명조 제목, 굵은 머리선, 노랑은 한 줄 결론 상자와 형광펜에만.
+- 템플릿 코드: insta/cards.py (본문), make_pinned_v2.cover (표지), reports/make_report_*.py (분석표).
