@@ -28,8 +28,11 @@
    "published_reason": "11시까지 답이 없어 자동 업로드"
   },
   "2026-12-11": {
-   "status": "new",
-   "missing_notified": true
+   "status": "reported",
+   "missing_notified": true,
+   "buttons_msg": 51,
+   "images_hash": "f41942293ab2ae85",
+   "reported_at": "2026-12-11T07:09+09:00"
   }
  },
  "dm_done": [],
