@@ -13,10 +13,19 @@
    "note": "고정 게시물 직접 업로드로 대체"
   },
   "2026-12-10": {
-   "status": "reported",
+   "status": "published",
    "buttons_msg": 39,
    "images_hash": "b38c50331d775ab3",
-   "reported_at": "2026-12-10T06:55+09:00"
+   "reported_at": "2026-12-10T06:55+09:00",
+   "permalink": "https://www.instagram.com/p/DgwIseQDhVd/\n💬 첫 댓글 등록 완료",
+   "media_ids": [
+    "17919765768509937",
+    "18078538394751085"
+   ],
+   "reel_link": "https://www.instagram.com/reel/DgwIvnZOg6r/",
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-10-yangsan.html",
+   "published_at": "2026-12-10T11:59+09:00",
+   "published_reason": "11시까지 답이 없어 자동 업로드"
   }
  },
  "dm_done": [],
