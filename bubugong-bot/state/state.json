@@ -26,9 +26,13 @@
    "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-10-yangsan.html",
    "published_at": "2026-12-10T11:59+09:00",
    "published_reason": "11시까지 답이 없어 자동 업로드"
+  },
+  "2026-12-11": {
+   "status": "new",
+   "missing_notified": true
   }
  },
  "dm_done": [],
- "reco_day": "2026-12-10",
+ "reco_day": "2026-12-11",
  "reco_seen": []
 }
