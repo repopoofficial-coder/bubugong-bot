@@ -11,7 +11,8 @@ cd /home/claude/busan/insta
 ```
 - 글꼴: `insta/fonts/BlackHanSans-Regular.ttf` + 시스템 Noto Sans/Serif CJK. 렌더는 headless chrome, 릴스는 ffmpeg.
 - 데이터: `data/sale.pkl`, `rent.pkl`(국토부 실거래, 2026-11까지), `cx_features.pkl`(단지 특성: 준공·세대수·역 거리 등).
-  최신 달 데이터가 없으면 "N월 신고분 기준"이라고 밝힌다. 새 데이터는 MOLIT_KEY가 생기면 붙인다.
+  매주 일요일 22:00 GitHub Actions `data` 워크플로가 국토부 API(Secret DATA_GO_KR_KEY)로 sale/rent.pkl.xz 를 갱신한다.
+  최근 달은 신고가 덜 들어와 있으니 "N월 신고분 기준"이라고 밝힌다. 진행 중인 달은 순위에 쓰지 않는다.
 - 이미 `posts/`에 있는 날짜는 건드리지 않는다. 이미 게시된(state.json published) 날짜는 절대 수정 금지.
 
 ## 1. 요일별 시리즈
