@@ -32,6 +32,7 @@ cd /home/claude/busan/insta
 - 실행: `python3 make_week_MMDD.py` → `out_posts/날짜/`(01~06.png, caption.txt, comment.txt, report.txt, reel.mp4)와
   `/home/claude/repo-bot/docs/r/날짜-slug.html`(분석표) 생성.
 - 장 구성(6장): ① `c.summary_cover`(요약 표지: 큰 제목 + 숫자 3칸 + 한 줄 결론) ②~⑤ `c.page` 본문 ⑥ 정리 + 분석표 안내(note=투자 권유 아님).
+- 표지 색: 짝수일 흰 표지, 홀수일 노랑 표지(번갈아). 노랑만 연속으로 쓰지 않는다(사용자 지시: 전부 노랑이면 눈 아픔). make_week 템플릿의 SC()가 자동 처리.
 - 숫자 3칸·한 줄 결론은 표지만 봐도 결론이 보이게. 표지 제목 글꼴(Black Han Sans)에 ㎡ 금지(84타입으로), "TOP5"처럼 숫자 5를 영문 뒤에 붙이지 않는다.
 - 막대(`c.bars`)는 최대 5개, 표(`c.rows`) 오른쪽 값은 짧게(한 줄).
 - 분석표: `report_base.page(...)` — 한 줄 결론 필수, 섹션 4~6개, 출처·한계 명시. 등급·점수 금지("중위값", "지역 평균" 표현).

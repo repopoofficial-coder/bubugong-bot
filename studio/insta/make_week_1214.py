@@ -15,6 +15,12 @@ import report_base as rb  # noqa: E402
 BASE = 'https://repopoofficial-coder.github.io/bubugong-bot/r/'
 DOCS = '/home/claude/repo-bot/docs/r/'
 N = 6
+CUR_DAY = ['']
+
+
+def SC(*a, **k):
+    """요약 표지. 짝수일 흰 표지, 홀수일 노랑 표지(노랑은 번갈아 배급)."""
+    return c.summary_cover(*a, paper=int(CUR_DAY[0][-2:]) % 2 == 0, **k)
 NOTE = '투자 권유가 아닌 공부 자료예요   '
 CTA = '<p class="bd" style="margin-top:56px">댓글에 <b>분석표</b>라고 남기면 {} DM으로 보내 드려요.</p>'
 SRC_MOLIT = '· 국토교통부 아파트 매매 실거래(해제 거래 제외, 2015.12~2026.11 신고분). 84타입은 전용 80~86㎡.'
@@ -58,7 +64,7 @@ def d1214():
     n3 = int((top.med <= 30000).sum())
     nov = nov_all
     slides = [
-        c.summary_cover('부부공 실거래 TOP5', '2026년 11월 부산 아파트 매매', '11월에 가장 많이<br><span class="hl">팔린 단지</span>',
+        SC('부부공 실거래 TOP5', '2026년 11월 부산 아파트 매매', '11월에 가장 많이<br><span class="hl">팔린 단지</span>',
                         [('11월 매매', f'{len(nov):,}', '건, 신고분 기준'), ('1위 거래', f'{int(first.n)}', f'건, {nm(top.index[0])}'),
                          ('3억 이하 비중', f'{cheap:.0f}%', '11월 거래 중')],
                         f'거래 많은 단지 다섯 곳 중<br>{n3}곳이 3억 이하예요.'),
@@ -132,7 +138,7 @@ def d1215():
     p85 = ar.loc[85.0, 'median']
     emd = sy.groupby('emd').agg(n=('price', 'size'), ppsm=('ppsm', 'median')).join(PRV[PRV.gu == '수영구'].groupby('emd').ppsm.median().rename('p'))
     slides = [
-        c.summary_cover('부부공 재개발·재건축', '수영구 정비사업 한 번에 보기', '삼익비치부터<br><span class="hl">광안·민락</span>까지',
+        SC('부부공 재개발·재건축', '수영구 정비사업 한 번에 보기', '삼익비치부터<br><span class="hl">광안·민락</span>까지',
                         [('삼익비치', '3,060', '세대, 1대1 재건축'), ('최고 층수', '59층', '사업시행 변경 인가'), ('84타입 실거래', E(p85).replace('억', ''), '억, 최근 1년 중위')],
                         '분담금이 가장 큰 숙제예요.<br>광안·수영은 구역 지정 단계예요.'),
         c.page(c.h('삼익비치는<br><span class="hl">1대1 재건축</span>') +
@@ -206,7 +212,7 @@ def d1216():
                        top=CUR[CUR.key.isin(m)].groupby('key').size().sort_values(ascending=False).head(5))
     B, S = res['부전'], res['사상']
     slides = [
-        c.summary_cover('부부공 교통', '부전~마산 복선전철', '2027년 4월,<br><span class="hl">반쪽 개통</span>',
+        SC('부부공 교통', '부전~마산 복선전철', '2027년 4월,<br><span class="hl">반쪽 개통</span>',
                         [('개통일', '27.4.1', '부분 개통'), ('먼저 여는 구간', '2곳', '부전~사상, 강서금호~마산'), ('전체 개통', '28년 말', '목표')],
                         '사상~강서금호 3.35km는<br>셔틀버스로 갈아타요.'),
         c.page(c.h('6년 멈췄던<br><span class="hl">이유</span>') +
@@ -287,7 +293,7 @@ def d1217():
     funnel = [(a, int(m.sum())) for a, m in step]
     rows = [(f"{t_['name']}", f"{E(t_['median'])} · {t_.stn_name}역 {t_.stn_m:.0f}m") for _, t_ in t.iterrows()]
     slides = [
-        c.summary_cover('부부공 조건으로 찾기', '부산 84타입, 조건 4개를 다 맞추면', '5억 이하 역세권<br><span class="hl">준신축</span>은 몇 곳?',
+        SC('부부공 조건으로 찾기', '부산 84타입, 조건 4개를 다 맞추면', '5억 이하 역세권<br><span class="hl">준신축</span>은 몇 곳?',
                         [('조건 통과', f'{len(t)}', '곳'), ('가장 낮은 값', E(t['median'].min()).replace('억', ''), '억, 84타입 중위'),
                          ('출발 단지', f"{funnel[0][1]:,}", '곳, 84타입 거래')],
                         f"84타입 거래가 있는 {funnel[0][1]:,}곳 중<br>네 조건을 다 맞춘 곳은 {len(t)}곳이에요."),
@@ -363,7 +369,7 @@ def d1218():
     hi, lo = t[t['first'] >= 60000], t[t['first'] < 60000]
     hdn = int((hi.chg <= 0).sum())
     slides = [
-        c.summary_cover('부부공 분양 그 후', '2019~2024년 입주한 부산 84타입', '입주 첫 거래보다<br>지금 <span class="hl">비쌀까</span>',
+        SC('부부공 분양 그 후', '2019~2024년 입주한 부산 84타입', '입주 첫 거래보다<br>지금 <span class="hl">비쌀까</span>',
                         [('비교 단지', f'{len(t)}', '곳, 400세대 이상'), ('지금 더 비싼 곳', f'{up}', '곳'), ('지금 더 싼 곳', f'{dn}', '곳')],
                         f'처음 값이 6억을 넘던 {len(hi)}곳 중<br>{hdn}곳은 지금이 더 낮아요.'),
         c.page(c.h('어떻게<br><span class="hl">비교했나</span>') +
@@ -433,7 +439,7 @@ def d1219():
     B = area(lambda d: (d.gu == '기장군') & d.emd.str.contains('정관'))
     ddA, ddB = pct(A['ppsm'], A['peak']), pct(B['ppsm'], B['peak'])
     slides = [
-        c.summary_cover('부부공 A vs B', '부산의 두 신도시', '명지 vs <span class="hl">정관</span>',
+        SC('부부공 A vs B', '부산의 두 신도시', '명지 vs <span class="hl">정관</span>',
                         [('84타입 중위값', f"{A['med'] / 10000:.2f} · {B['med'] / 10000:.2f}", '억, 명지 · 정관'),
                          ('1년 ㎡당 변화', f"{A['chg']:+.0f} · {B['chg']:+.0f}", '%, 명지 · 정관'), ('서면까지', f"{A['seo']:.0f} · {B['seo']:.0f}", 'km, 직선')],
                         '명지는 비싸고 내려오는 중,<br>정관은 싸고 버티는 중이에요.'),
@@ -505,6 +511,7 @@ DAYS = {'2026-12-14': d1214, '2026-12-15': d1215, '2026-12-16': d1216, '2026-12-
 if __name__ == '__main__':
     import make_reel
     for day in (sys.argv[1:] or DAYS):
+        CUR_DAY[0] = day
         p = DAYS[day]()
         out = os.path.join(c.m.HERE, 'out_posts', day)
         c.render(p['slides'], out)
