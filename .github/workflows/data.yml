@@ -1,0 +1,63 @@
+name: data
+# 매주 일요일 22:00(KST) 국토부 실거래가 API로 부산 실거래 데이터를 새로 받아 studio/data 에 올린다.
+# 월요일 10:00 주간 게시물 제작이 이 데이터를 쓴다.
+on:
+  schedule:
+    - cron: "0 13 * * 0"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["studio/pipeline/**", ".github/workflows/data.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - uses: actions/cache@v4
+        with:
+          path: studio/raw/molit_cache
+          key: molit-${{ github.run_id }}
+          restore-keys: molit-
+      - name: fetch and build
+        id: build
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -z "$DATA_GO_KR_KEY" ]; then echo "DATA_GO_KR_KEY secret 이 없어요" > /tmp/summary.txt; exit 1; fi
+          bash studio/pipeline/update_data.sh 2>&1 | tee /tmp/log.txt
+          grep -E "^(fetch_molit|sale |rent )" /tmp/log.txt > /tmp/summary.txt || true
+      - name: commit
+        run: |
+          git config --global user.name "bubugong-bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add studio/data/sale.pkl.xz studio/data/rent.pkl.xz
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "data: 국토부 실거래 갱신"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: telegram
+        if: always()
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -z "$TELEGRAM_TOKEN" ] && exit 0
+          S="${{ job.status }}"
+          MSG="📊 실거래 데이터 갱신: $S
+          $(cat /tmp/summary.txt 2>/dev/null | tail -5)"
+          [ "$S" != "success" ] && MSG="$MSG
+          $(tail -3 /tmp/log.txt 2>/dev/null | grep -v -i key)"
+          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${MSG}"

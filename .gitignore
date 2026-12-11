@@ -6,3 +6,4 @@ studio/data/rent.pkl
 studio/insta/out_posts/
 studio/insta/__pycache__/
 studio/reports/__pycache__/
+studio/raw/
