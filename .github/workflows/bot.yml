@@ -52,6 +52,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IMAGE_BASE_URL: ${{ vars.IMAGE_BASE_URL }}
           DRY_RUN: ${{ vars.DRY_RUN || '1' }}
+          REEL_TO_FEED: ${{ vars.REEL_TO_FEED || '0' }}
         run: |
           touch bot/__init__.py
           mkdir -p state posts

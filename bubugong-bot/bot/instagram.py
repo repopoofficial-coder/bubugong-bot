@@ -172,7 +172,8 @@ def _finish(media_id, comment):
 
 # ---------------------------------------------------------------- reels
 def publish_reel(video, caption, day="post", comment=None):
-    """mp4(1080x1920) → 릴스 게시. 피드에도 공유. 반환: 링크(+첫 댓글 메모)."""
+    """mp4(1080x1920) → 릴스 게시. 기본은 릴스 탭에만(같은 내용 카드뉴스와 피드 그리드에 겹치지 않게).
+    피드에도 올리려면 REEL_TO_FEED=1. 반환: 링크(+첫 댓글 메모)."""
     global LAST_MEDIA_ID
     data = Path(video).read_bytes()
     out_dir = ROOT / "media" / day
@@ -182,7 +183,8 @@ def publish_reel(video, caption, day="post", comment=None):
         dst.write_bytes(data)
     url = public_urls([dst])[0]
     ig = me()["user_id"]
-    cid = _post(f"{ig}/media", media_type="REELS", video_url=url, caption=caption, share_to_feed="true")["id"]
+    cid = _post(f"{ig}/media", media_type="REELS", video_url=url, caption=caption,
+                share_to_feed="true" if os.environ.get("REEL_TO_FEED") == "1" else "false")["id"]
     _wait_ready(cid, tries=90)  # 영상 처리는 최대 6분 대기
     media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
     LAST_MEDIA_ID = media_id
