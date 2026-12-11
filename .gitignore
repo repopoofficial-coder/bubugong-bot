@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+studio/data/sale.pkl
+studio/data/rent.pkl
+studio/insta/out_posts/
+studio/insta/__pycache__/
+studio/reports/__pycache__/
