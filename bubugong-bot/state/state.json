@@ -42,9 +42,15 @@
    "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-11-presale.html",
    "published_at": "2026-12-11T11:22+09:00",
    "published_reason": "11시까지 답이 없어 자동 업로드"
+  },
+  "2026-12-12": {
+   "status": "reported",
+   "buttons_msg": 61,
+   "images_hash": "e65e645ecb54fc99",
+   "reported_at": "2026-12-12T06:54+09:00"
   }
  },
  "dm_done": [],
- "reco_day": "2026-12-11",
+ "reco_day": "2026-12-12",
  "reco_seen": []
 }
