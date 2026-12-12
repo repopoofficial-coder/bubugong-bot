@@ -44,10 +44,19 @@
    "published_reason": "11시까지 답이 없어 자동 업로드"
   },
   "2026-12-12": {
-   "status": "reported",
+   "status": "published",
    "buttons_msg": 61,
    "images_hash": "e65e645ecb54fc99",
-   "reported_at": "2026-12-12T06:54+09:00"
+   "reported_at": "2026-12-12T06:54+09:00",
+   "permalink": "https://www.instagram.com/p/Dg1RssigN8l/\n💬 첫 댓글 등록 완료",
+   "media_ids": [
+    "18110129516629897",
+    "18146545084624057"
+   ],
+   "reel_link": "https://www.instagram.com/reel/Dg1Rv2dBbC3/",
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-12-avsb.html",
+   "published_at": "2026-12-12T11:54+09:00",
+   "published_reason": "11시까지 답이 없어 자동 업로드"
   }
  },
  "dm_done": [],
