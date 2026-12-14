@@ -3,15 +3,15 @@ name: bubugong-bot
 on:
   schedule:
     - cron: "*/10 21,22,23,0,1,2 * * *"   # KST 06:00~11:59
-    - cron: "0,30 3-9 * * *"         # KST 12:00~18:30
-    - cron: "*/10 10,11,12 * * *"    # KST 19:00~21:59
+    - cron: "0,30 3-5 * * *"         # KST 12:00~14:30
+    - cron: "*/10 6-13 * * *"        # KST 15:00~22:59 (저녁 슬롯 15:00 보고·18:00·20:30·22:00, 아침 19:00·21:00)
   workflow_dispatch:
     inputs:
       cmd:
-        description: "test = 텔레그램 연결 확인, iginfo = 인스타 연결 확인, tick = 평소 동작, preview = 오늘 게시물 다시 보내기"
+        description: "test = 텔레그램 연결 확인, iginfo = 인스타 연결 확인, tick = 평소 동작, preview = 오늘 게시물 다시 보내기, preview-pm = 오늘 저녁 게시물 다시 보내기"
         default: iginfo
         type: choice
-        options: [iginfo, test, tick, preview]
+        options: [iginfo, test, tick, preview, preview-pm]
 
 concurrency:
   group: bubugong-bot
@@ -23,7 +23,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
