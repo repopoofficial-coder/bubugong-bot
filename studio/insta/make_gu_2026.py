@@ -9,14 +9,14 @@ import sys
 import pandas as pd
 
 import cards as c
-from gu_cfg_2026 import GU
+from gu_cfg_2026 import GU, REDEV, REDEV_KIND
 
 sys.path.insert(0, '/home/claude/busan/reports')
 import report_base as rb  # noqa: E402
 
 BASE = 'https://repopoofficial-coder.github.io/bubugong-bot/r/'
 DOCS = '/home/claude/repo-bot/docs/r/'
-N = 6
+N = 8
 NOTE = '투자 권유가 아닌 공부 자료예요   '
 CTA = '<p class="bd" style="margin-top:44px">댓글에 <b>분석표</b>라고 남기면 {} DM으로 보내 드려요.</p>'
 
@@ -83,6 +83,8 @@ def build(day, gu, slug, items, nexts):
     else:
         mv = f'{abs(sc):.1f}% {"올랐" if sc > 0 else "내렸"}어요'
     line = f'거래는 {yoy_txt}고,<br>같은 단지끼리 보면 값은 {mv}.'
+    rd, kind = REDEV[gu], REDEV_KIND.get(gu, '정비구역')
+    rd_note = '정비사업이 적어 택지·개발 사업으로 골랐어요.' if kind == '개발지' else '2026년 인가·시공사 선정·분양 같은 진척과 보도 기준으로 골랐어요. 가격과는 관계없어요.'
 
     slides = [
         c.summary_cover('부부공 2026 결산', f'2026년 {gu} 아파트 한 해 정리', f'{gu}<br>2026 <span class="hl">결산</span>',
@@ -95,14 +97,20 @@ def build(day, gu, slug, items, nexts):
                f'<p class="bd">거래가 많은 동네 {len(eb)}곳의 올해 {"84타입" if use84 else "전체 면적"} 실거래 중위값이에요. 부산 84타입은 {E(B84_26)}예요.</p>', 3, N),
         c.page(c.h('올해 있었던 일<br><span class="hl">' + str(len(items)) + '가지</span>') + c.rows([(x['l'], x['r']) for x in items]) +
                '<p class="bd" style="margin-top:40px">언론 보도와 고시로 확인한 내용이에요. 출처는 캡션과 분석표에 있어요.</p>', 4, N),
+        c.page(c.h(f'지금 가장 활발한<br><span class="hl">{kind} {len(rd)}곳</span>') + c.rows([(f'{i + 1}. {x["l"]}', x['r']) for i, x in enumerate(rd)]) +
+               f'<p class="bd" style="margin-top:40px">{rd_note}</p>', 5, N),
         c.page(c.h('올해 가장 비싸게<br><span class="hl">팔린 집</span>') +
                c.rows([(f'{nm(t.key, 11)} {t.area:.0f}㎡', f'{E(t.price)} · {t.ym % 100}월') for _, t in hi.iterrows()]) +
-               f'<p class="bd" style="margin-top:44px">올해 {gu} 매매 중 가장 높은 거래 세 건이에요. 같은 기간 {gu} 84타입 중위값은 {E(m84)}예요.{f" 84타입 거래가 {len(a84)}건뿐이라 경향으로만 보세요." if len(a84) < 40 else ""}</p>', 5, N),
+               f'<p class="bd" style="margin-top:44px">올해 {gu} 매매 중 가장 높은 거래 세 건이에요. 같은 기간 {gu} 84타입 중위값은 {E(m84)}예요.{f" 84타입 거래가 {len(a84)}건뿐이라 경향으로만 보세요." if len(a84) < 40 else ""}</p>', 6, N),
         c.page(c.h('2027년에<br><span class="hl">볼 것</span>') + c.rows([(x['l'], x['r']) for x in nexts]) +
-               CTA.format(f'{gu} 동별 시세와 올해 거래 TOP10을'), N, N, note=NOTE),
+               '<p class="bd" style="margin-top:40px">일정은 보도·고시 기준이라 바뀔 수 있어요.</p>', 7, N),
+        c.page(c.h(f'{gu} 2026,<br><span class="hl">한 장 정리</span>') +
+               c.rows([('매매', f'{n:,}건, {yoy_cell}'), ('같은 단지 ㎡당', f'{sc:+.1f}%'), ('84타입 중위값', E(m84)), (f'가장 활발한 {kind}', rd[0]['l'])]) +
+               f'<p class="bd" style="margin-top:36px">{line.replace("<br>", " ")}</p>' +
+               CTA.format(f'{gu} 동별 시세와 {kind}·거래 TOP10을').replace('margin-top:44px', 'margin-top:16px'), N, N, note=NOTE),
     ]
     srcs = []
-    for x in items + nexts:
+    for x in items + rd + nexts:
         for s_ in x['src'].split(', '):
             if s_ not in srcs:
                 srcs.append(s_)
@@ -117,12 +125,15 @@ def build(day, gu, slug, items, nexts):
 올해 있었던 일
 ''' + '\n'.join(x['cap'] for x in items) + '''
 
+지금 가장 활발한 {kind}
+''' + '\n'.join(f"{i + 1}. {x['l']}: {x['r']}" for i, x in enumerate(rd)) + '''
+
 2027년에 볼 것
 ''' + '\n'.join(x['cap'] for x in nexts) + f'''
 
 11월 계약분은 12월에도 신고돼서 건수는 조금 더 늘어요.
 
-댓글에 "분석표"라고 남기면 {gu} 동별 시세와 올해 거래 TOP10을 DM으로 보내 드려요.
+댓글에 "분석표"라고 남기면 {gu} 동별 시세와 {kind}·거래 TOP10을 DM으로 보내 드려요.
 
 출처: {', '.join(srcs)}, 국토교통부 실거래가(2025.1~2026.11 신고분)
 투자 권유가 아닌 공부 자료예요.'''
@@ -150,6 +161,8 @@ def build(day, gu, slug, items, nexts):
          '<div class="so">"같은 단지끼리"는 두 해 모두 3건 이상 거래된 단지의 ㎡당 중위값 변화를 모아 가운데 값을 본 거예요. 구 전체 중위값은 어떤 단지가 많이 거래됐는지에 따라 흔들려서 함께 봐야 해요.</div>'),
         ('올해 있었던 일', rb.table(['시점', '내용', '출처'], [[x['when'], x['rep'], x['src']] for x in items]) +
          '<p class="sm">언론 보도·고시 기준이에요. 일정은 바뀔 수 있어요.</p>'),
+        (f'지금 가장 활발한 {kind} {len(rd)}곳', rb.table(['구역', '단계', '내용', '출처'], [[f"<b>{x['l']}</b>", x['r'], x['rep'], x['src']] for x in rd]) +
+         f'<p class="sm">{rd_note} 단계는 보도·고시 기준이에요.</p>'),
         ('2027년에 볼 것', rb.table(['시점', '내용', '출처'], [[x['when'], x['rep'], x['src']] for x in nexts])),
         ('올해 거래 TOP10 (면적별 중위값)', rb.table(['순위', '단지', '동', '준공', '세대수', '매매', '면적별 중위값(3건 이상)'], t10)),
         ('동별 시세 (2026년 1~11월)', rb.table(['동', '매매', '작년 같은 기간', '중위값(전 면적)', '84타입 중위(5건 이상)'], erows) +
