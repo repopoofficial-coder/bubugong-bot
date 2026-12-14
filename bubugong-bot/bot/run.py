@@ -469,7 +469,7 @@ def tick(tg, now):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "test", "iginfo", "preview", "preview-pm"])
+    ap.add_argument("cmd", choices=["tick", "test", "iginfo", "preview", "preview-pm", "insights"])
     ap.add_argument("--now", help="KST time like 2026-12-09T08:05 (for testing)")
     a = ap.parse_args(argv)
     from bot.telegram import from_env
@@ -487,6 +487,17 @@ def main(argv=None):
         except Exception as e:
             tg.send_message(f"❌ 인스타 연결 실패: {e}")
             raise
+        return
+    if a.cmd == "insights":  # 인스타 지표를 state/insights.json 에 저장 + 텔레그램 요약
+        from bot import instagram
+        data = instagram.account_insights(7)
+        data["fetched_at"] = now.isoformat()
+        (ROOT / "state" / "insights.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        p, ac = data["profile"], data["account"]
+        tg.send_message(f"📈 최근 7일 인스타 지표\n팔로워 {p.get('followers_count')} · 게시물 {p.get('media_count')}\n"
+                        f"도달 {ac.get('reach', '-')} · 조회 {ac.get('views', '-')} · 프로필 방문 {ac.get('profile_views', '-')} · "
+                        f"링크 클릭 {ac.get('website_clicks', ac.get('profile_links_taps', '-'))}"
+                        + ("\n(일부 지표는 권한이 없어 못 읽었어요)" if data["account_errors"] else ""))
         return
     if a.cmd in ("preview", "preview-pm"):  # 오늘 게시물(현재 이미지)을 수정본으로 다시 보내기
         st = load_state()

@@ -229,3 +229,46 @@ def hashtag_recent(tag, limit=25):
     body = _get(f"{found[0]['id']}/recent_media", user_id=ig, limit=limit,
                 fields="id,permalink,caption,timestamp,like_count,comments_count,media_type")
     return body.get("data", [])
+
+
+def _try_metrics(path, metrics, **params):
+    """지표를 하나씩 요청해 되는 것만 모은다(권한·미디어 종류마다 지원 지표가 달라서)."""
+    out, errs = {}, {}
+    for m in metrics:
+        try:
+            for d in _get(path, metric=m, **params).get("data", []):
+                tv = d.get("total_value")
+                if tv is not None:
+                    out[d["name"]] = tv.get("value")
+                    if tv.get("breakdowns"):
+                        out[d["name"] + "_breakdown"] = tv["breakdowns"]
+                else:
+                    vals = d.get("values") or []
+                    out[d["name"]] = vals[-1].get("value") if vals else None
+        except RuntimeError as e:
+            errs[m] = str(e)[:160]
+    return out, errs
+
+
+def account_insights(days=7):
+    """계정 기본 정보 + 최근 N일 계정 지표 + 최근 게시물 지표."""
+    import time
+    uid = os.environ.get("IG_USER_ID", "").strip()
+    res = {"profile": _get(uid, fields="username,followers_count,follows_count,media_count")}
+    until = int(time.time())
+    since = until - days * 86400
+    acc, aerr = _try_metrics(f"{uid}/insights", ["reach", "views", "profile_views", "website_clicks", "accounts_engaged",
+                                                 "total_interactions", "likes", "comments", "saves", "shares", "follows_and_unfollows",
+                                                 "profile_links_taps"],
+                             period="day", metric_type="total_value", since=since, until=until)
+    res["account"], res["account_errors"] = acc, aerr
+    media = _get(f"{uid}/media", fields="id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count", limit=30).get("data", [])
+    for m in media:
+        reel = m.get("media_product_type") == "REELS"
+        mets = ["reach", "views", "saved", "shares", "likes", "comments", "total_interactions", "follows", "profile_visits"]
+        if reel:
+            mets += ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"]
+        m["insights"], m["insight_errors"] = _try_metrics(f"{m['id']}/insights", mets)
+        m["caption"] = (m.get("caption") or "")[:60]
+    res["media"] = media
+    return res
