@@ -53,6 +53,12 @@ cd /home/claude/busan/insta
 - 모든 PNG를 눈으로 확인한다(글자 넘침, 줄바꿈, 숫자 형식 2.00건 같은 오류).
 
 ## 4. 올리기
+먼저 posts 폴더에 복사한 뒤 아래 두 개를 꼭 돌린다(캡션 DM 안내 문구 + DM 본문 dm.txt).
+```
+python3 /home/claude/repo-bot/studio/caption_cta.py
+python3 /home/claude/repo-bot/studio/make_dm.py
+```
+- dm.txt = 분석표의 한 줄 결론·핵심 숫자·짚어 볼 점·목차 + 링크. '분석표' 댓글을 단 사람에게 이 글이 DM으로 간다(950자 안쪽).
 ```
 cp out_posts/날짜/* /home/claude/repo-bot/bubugong-bot/posts/날짜/     (날짜마다)
 cd /home/claude/repo-bot && git add bubugong-bot/posts docs/r studio && git commit && git push origin main

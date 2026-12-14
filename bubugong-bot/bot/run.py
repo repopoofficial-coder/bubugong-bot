@@ -196,6 +196,14 @@ REPLY_TEXT = "요청하신 자료 DM으로 보내드렸어요 📩 메시지함(
 KEYWORD = "분석표"
 
 
+def dm_text_of(day, rec):
+    """posts/DAY/dm.txt(게시물에 못 담은 세부 내용 + 분석표 링크)가 있으면 그것, 없으면 기본 문구."""
+    f = post_dir(day) / "dm.txt"
+    if f.exists():
+        return f.read_text(encoding="utf-8").strip()[:990]
+    return DM_TEXT.format(url=rec["report_url"])
+
+
 def handle_comments(tg, st, now):
     """최근 7일 게시물 댓글에서 '분석표'를 찾아 DM(비공개 답장) + 공개 답글. DRY_RUN=0일 때만."""
     if os.environ.get("DRY_RUN", "1") != "0":
@@ -222,7 +230,7 @@ def handle_comments(tg, st, now):
                 if c["id"] in done or KEYWORD not in (c.get("text") or "").replace(" ", ""):
                     continue
                 try:
-                    instagram.private_reply(c["id"], DM_TEXT.format(url=rec["report_url"]))
+                    instagram.private_reply(c["id"], dm_text_of(day, rec))
                     sent += 1
                 except Exception as e:
                     errors.append(f"DM 실패({c.get('username') or c['id']}): {str(e)[:150]}")

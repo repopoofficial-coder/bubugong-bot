@@ -185,6 +185,19 @@ def test_comment_keyword_sends_dm_once(monkeypatch):
     assert len(dms) == 2  # 같은 댓글에 두 번 보내지 않음
 
 
+def test_comment_dm_uses_post_dm_txt(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    R.save_state({"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "https://r/a.html",
+                                               "published_at": "2026-12-09T10:00"}}})
+    (R.post_dir(DAY) / "dm.txt").write_text("■ 한 줄 결론\n세부 내용\nhttps://r/a.html\n", encoding="utf-8")
+    dms = []
+    monkeypatch.setattr(IG, "list_comments", lambda mid: [{"id": "d1", "text": "분석표"}])
+    monkeypatch.setattr(IG, "private_reply", lambda cid, text: dms.append(text))
+    monkeypatch.setattr(IG, "reply_comment", lambda cid, text: None)
+    R.tick(FakeTG(), at("11:00"))
+    assert dms and dms[0].startswith("■ 한 줄 결론") and "https://r/a.html" in dms[0]
+
+
 def test_comment_dm_error_reported_once_per_day(monkeypatch):
     monkeypatch.setenv("DRY_RUN", "0")
     R.save_state({"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "u",
