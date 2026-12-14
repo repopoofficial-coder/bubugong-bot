@@ -28,6 +28,11 @@ cd /home/claude/busan/insta
 12월 남은 주제(참고): 12/22 원도심 재개발, 12/23 도시철도망 2차 계획, 12/24 신축 vs 구축, 12/25 분양 그 후, 12/26 A vs B,
 12/28 TOP5, 12/29 2026 정비 결산, 12/30 양산선 D-1 + 2027 교통, 12/31 2026 결산.
 
+### 저녁 슬롯 (2026-12-14 추가)
+- 하루 두 번째 게시물은 `posts/날짜-pm/`(형식은 아침과 같음, 릴스 포함). 봇이 15:00 검수 → 18:00 자동 업로드(수정 시 20:30, 마감 22:00).
+- 저녁 게시물 표지는 항상 흰 표지(아침 노랑과 이어지지 않게). 분석표 파일은 `docs/r/날짜-pm-slug.html`.
+- 2026-12-16~12-31: 구별 2026 결산 16편. `insta/make_gu_2026.py` + `insta/gu_cfg_2026.py`(구별 이슈·출처).
+
 ## 2. 만드는 법
 - 템플릿: `make_week_1214.py`를 복사해 `make_week_MMDD.py`로 만든다. 날짜마다 함수 하나가 slides·caption·tags·report를 돌려준다.
 - 실행: `python3 make_week_MMDD.py` → `out_posts/날짜/`(01~06.png, caption.txt, comment.txt, report.txt, reel.mp4)와
