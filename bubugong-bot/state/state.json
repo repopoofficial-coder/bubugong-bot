@@ -89,16 +89,34 @@
    "published_reason": "11시까지 답이 없어 자동 업로드"
   },
   "2026-12-15": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 92,
    "images_hash": "c175417d4e72f576",
    "reported_at": "2026-12-15T06:49+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-15T13:00"
+   "retry_at": "2026-12-15T13:00",
+   "permalink": "https://www.instagram.com/p/Dg9C5t_oAS9/",
+   "media_ids": [
+    "18124718377973259",
+    "18140197651658446"
+   ],
+   "reel_link": "https://www.instagram.com/reel/Dg9JxOEAA_-/",
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-15-suyeong.html",
+   "published_at": "2026-12-15T13:18+09:00",
+   "published_reason": "자동 재시도 1회차"
   }
  },
  "dm_done": [],
  "reco_day": "2026-12-15",
- "reco_seen": []
+ "reco_seen": [],
+ "comment_counts": {
+  "17919765768509937": 1,
+  "18078538394751085": 1,
+  "17880278304585358": 1,
+  "18102154556665532": 1,
+  "18110129516629897": 1,
+  "18500209351105133": 1,
+  "17959516485293081": 1
+ }
 }
