@@ -89,10 +89,11 @@
    "published_reason": "11시까지 답이 없어 자동 업로드"
   },
   "2026-12-15": {
-   "status": "reported",
+   "status": "failed",
    "buttons_msg": 92,
    "images_hash": "c175417d4e72f576",
-   "reported_at": "2026-12-15T06:49+09:00"
+   "reported_at": "2026-12-15T06:49+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)"
   }
  },
  "dm_done": [],
