@@ -127,6 +127,11 @@ def publish(tg, day, rec, reason):
             dup = _already_posted(instagram, cap) if rec.get("error") else None
             if dup:  # 지난 시도가 실제로는 올라갔던 경우: 다시 올리지 않는다
                 rec["permalink"], instagram.LAST_MEDIA_ID = dup.get("permalink"), dup["id"]
+                if comment_of(day) and not dup.get("comments_count"):  # 지난 시도에서 첫 댓글을 못 달았으면 지금 단다
+                    try:
+                        instagram._post(f"{dup['id']}/comments", message=comment_of(day))
+                    except Exception:
+                        pass
             else:
                 rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day, comment=comment_of(day))
         except Exception as e:
