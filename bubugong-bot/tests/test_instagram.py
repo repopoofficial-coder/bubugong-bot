@@ -246,3 +246,33 @@ def test_reco_fallback_to_hashtag_pages(monkeypatch):
     R.tick(tg, at("06:40"))
     reco = [t for _, t, _ in tg.sent if "좋아요·댓글 추천" in t][0]
     assert "explore/tags/부산아파트" in reco and "code 100" in reco
+
+
+def test_rate_limit_waits_and_retries(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    n = {"c": 0}
+    def flaky(imgs, cap, day, comment=None):
+        n["c"] += 1
+        if n["c"] == 1:
+            raise RuntimeError("Instagram 오류: Application request limit reached (code 4)")
+        return "https://www.instagram.com/p/ok/"
+    monkeypatch.setattr(IG, "publish", flaky)
+    tg = FakeTG()
+    R.tick(tg, at("07:30"))
+    R.tick(tg, at("11:00"))
+    assert status() == "retry_wait" and "30분 뒤" in tg.last()
+    R.tick(tg, at("11:10"))
+    assert n["c"] == 1  # 30분 전에는 다시 시도하지 않음
+    R.tick(tg, at("11:40"))
+    assert status() == "published" and n["c"] == 2
+
+
+def test_retry_skips_when_already_posted(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    calls = []
+    monkeypatch.setattr(IG, "publish", lambda *a, **k: calls.append(1) or "x")
+    monkeypatch.setattr(IG, "recent_media", lambda limit=20: [{"id": "OLD", "caption": "원래 캡션\n#태그", "permalink": "https://p/old"}])
+    R.save_state({"offset": 0, "days": {DAY: {"status": "retry_wait", "error": "limit (code 4)", "retries": 1,
+                                               "retry_at": "2026-12-09T11:00", "buttons_msg": 1}}})
+    R.tick(FakeTG(), at("11:30"))
+    assert status() == "published" and not calls

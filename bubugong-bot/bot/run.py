@@ -109,6 +109,9 @@ def images_hash(day):
 
 
 # ---------------------------------------------------------------- publishing
+_NOW = [None]  # tick 시각(테스트에서 시간을 흉내 낼 때 씀)
+
+
 def publish(tg, day, rec, reason):
     """DRY_RUN=1이면 실제로 올리지 않고 알림만. DRY_RUN=0이면 인스타그램에 게시."""
     imgs = images_of(day)
@@ -121,10 +124,21 @@ def publish(tg, day, rec, reason):
         from bot import instagram
         instagram.LAST_MEDIA_ID = None  # 같은 tick의 앞 게시물 id가 섞이지 않게
         try:
-            rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day, comment=comment_of(day))
-        except Exception as e:  # 실패하면 알리고 /retry 로 다시 시도
-            rec["status"] = "failed"
+            dup = _already_posted(instagram, cap) if rec.get("error") else None
+            if dup:  # 지난 시도가 실제로는 올라갔던 경우: 다시 올리지 않는다
+                rec["permalink"], instagram.LAST_MEDIA_ID = dup.get("permalink"), dup["id"]
+            else:
+                rec["permalink"] = instagram.publish([str(p) for p in imgs], cap, day, comment=comment_of(day))
+        except Exception as e:
             rec["error"] = str(e)[:300]
+            if instagram.is_rate_limit(e) and rec.get("retries", 0) < 6:  # 호출 한도: 30분 뒤 자동 재시도
+                rec["retries"] = rec.get("retries", 0) + 1
+                rec["status"] = "retry_wait"
+                rec["retry_at"] = ((_NOW[0] or datetime.now(KST)) + timedelta(minutes=30)).isoformat(timespec="minutes")
+                if rec["retries"] == 1:
+                    tg.send_message(f"⏳ 인스타 호출 한도에 걸려 30분 뒤 자동으로 다시 올릴게요 ({reason})")
+                return
+            rec["status"] = "failed"
             tg.send_message(f"❌ 인스타 업로드 실패 ({reason})\n{rec['error']}\n\n문제를 고친 뒤 /retry 를 보내면 다시 올립니다.")
             return
         rec["media_ids"] = [getattr(instagram, "LAST_MEDIA_ID", None)]
@@ -138,12 +152,31 @@ def publish(tg, day, rec, reason):
                 msg += f"\n🎬 릴스 업로드 완료\n{rec['reel_link']}"
             except Exception as e:
                 msg += f"\n⚠️ 릴스 업로드 실패: {str(e)[:200]}"
+                rec["reel_error"] = str(e)[:300]
         rec["media_ids"] = [m for m in rec["media_ids"] if m]
         rec["report_url"] = report_url_of(day)
         rec["published_at"] = datetime.now(KST).isoformat(timespec="minutes")
         tg.send_message(msg)
     rec["status"] = "published"
     rec["published_reason"] = reason
+
+
+def _already_posted(instagram, cap):
+    """최근 게시물 중 캡션 첫 줄이 같은 것(지난 시도가 실제로는 성공한 경우)."""
+    head = cap.strip().split("\n")[0][:40]
+    for m in instagram.recent_media(10):
+        if (m.get("caption") or "").strip().startswith(head):
+            return m
+    return None
+
+
+def retry_waiting(tg, st, today, now):
+    """호출 한도로 미뤄 둔 오늘 게시물을 시간이 되면 다시 올린다."""
+    for k in today_keys(today):
+        rec = st["days"].get(k) or {}
+        if rec.get("status") == "retry_wait" and now >= datetime.fromisoformat(rec["retry_at"]).replace(tzinfo=KST):
+            publish(tg, k, rec, f"자동 재시도 {rec.get('retries', 1)}회차")
+            save_state(st)
 
 
 def token_reminder(tg, st, now):
@@ -210,7 +243,13 @@ def handle_comments(tg, st, now):
         return
     from bot import instagram
     done = st.setdefault("dm_done", [])
+    seen = st.setdefault("comment_counts", {})
     sent, errors = 0, []
+    try:
+        counts = {m["id"]: m.get("comments_count", 0) for m in instagram.recent_media(25)}
+    except Exception as e:
+        counts = {}
+        errors.append(f"게시물 목록 읽기 실패: {str(e)[:150]}")
     for day, rec in sorted(st["days"].items()):
         if rec.get("status") != "published" or not rec.get("report_url") or not rec.get("media_ids"):
             continue
@@ -221,8 +260,11 @@ def handle_comments(tg, st, now):
         if age.days >= 7:
             continue
         for mid in rec["media_ids"]:
+            if mid not in counts or counts[mid] <= seen.get(mid, 0):
+                continue  # 새 댓글이 없으면 댓글 목록을 읽지 않는다(호출 수 절약)
             try:
                 comments = instagram.list_comments(mid)
+                seen[mid] = counts[mid]
             except Exception as e:
                 errors.append(f"댓글 읽기 실패: {str(e)[:150]}")
                 continue
@@ -422,7 +464,8 @@ def status_line(day, rec):
              "waiting_images": "이미지 수정본 대기", "revised": "수정본 확인 대기",
              "evening": f"{sl['edit_txt']} 업로드 예정", "published": "업로드 완료",
              "skipped": "오늘 쉼" if sl is SLOTS["am"] else "저녁분 쉼",
-             "postponed": "올리지 않음(수정 미확인)", "failed": "업로드 실패 (/retry 로 재시도)"}
+             "postponed": "올리지 않음(수정 미확인)", "failed": "업로드 실패 (/retry 로 재시도)",
+             "retry_wait": "호출 한도로 잠시 대기 (30분 뒤 자동 재시도)"}
     return f"{day}: {names.get(rec.get('status'), rec.get('status'))}"
 
 
@@ -457,6 +500,7 @@ def slot_records(st, day):
 
 
 def tick(tg, now):
+    _NOW[0] = now
     st = load_state()
     day = now.strftime("%Y-%m-%d")
     for key, rec in slot_records(st, day):
@@ -467,6 +511,7 @@ def tick(tg, now):
     for key, _ in slot_records(st, day):
         apply_time_rules(tg, key, st["days"][key], now)
         save_state(st)
+    retry_waiting(tg, st, day, now)
     token_reminder(tg, st, now)
     handle_comments(tg, st, now)
     if now.time() >= REPORT_FROM:
@@ -505,7 +550,7 @@ def main(argv=None):
         tg.send_message(f"📈 최근 7일 인스타 지표\n팔로워 {p.get('followers_count')} · 게시물 {p.get('media_count')}\n"
                         f"도달 {ac.get('reach', '-')} · 조회 {ac.get('views', '-')} · 프로필 방문 {ac.get('profile_views', '-')} · "
                         f"링크 클릭 {ac.get('website_clicks', ac.get('profile_links_taps', '-'))}"
-                        + ("\n(일부 지표는 권한이 없어 못 읽었어요)" if data["account_errors"] else ""))
+                        + ("\n(통계 권한(instagram_manage_insights)이 없어 도달·방문 지표는 못 읽었어요)" if data["account_errors"] else ""))
         return
     if a.cmd in ("preview", "preview-pm"):  # 오늘 게시물(현재 이미지)을 수정본으로 다시 보내기
         st = load_state()

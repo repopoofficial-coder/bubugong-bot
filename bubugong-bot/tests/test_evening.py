@@ -257,6 +257,7 @@ def test_handle_comments_pm_uses_pm_report(pm_dir, monkeypatch):
     monkeypatch.setattr(IG, "list_comments", lambda mid: [{"id": "c-" + mid, "text": "분석표 주세요"}])
     monkeypatch.setattr(IG, "private_reply", lambda cid, text: sent.append((cid, text)))
     monkeypatch.setattr(IG, "reply_comment", lambda cid, text: None)
+    monkeypatch.setattr(IG, "recent_media", lambda limit=20: [{"id": "A", "comments_count": 1}, {"id": "P", "comments_count": 1}])
     st = {"offset": 0, "days": {
         DAY: {"status": "published", "media_ids": ["A"], "report_url": "https://x/am.html"},
         PM: {"status": "published", "media_ids": ["P"], "report_url": "https://x/pm.html"}}}

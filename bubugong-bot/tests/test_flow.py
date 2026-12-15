@@ -60,6 +60,13 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "POSTS", tmp_path / "posts")
     monkeypatch.setattr(R, "STATE_FILE", tmp_path / "state" / "state.json")
     monkeypatch.setenv("DRY_RUN", "1")
+    from bot import instagram as IG
+    monkeypatch.setattr(IG, "_ME", {})  # me() 캐시가 테스트끼리 섞이지 않게
+    monkeypatch.setattr(IG, "time", __import__("types").SimpleNamespace(sleep=lambda s: None, time=__import__("time").time))
+    def media(limit=20):  # 게시된 글마다 '새 댓글 있음'으로 보이게(댓글 목록은 각 테스트가 따로 흉내 냄)
+        st = R.load_state() if R.STATE_FILE.exists() else {"days": {}}
+        return [{"id": m, "comments_count": 99, "caption": ""} for r in st["days"].values() for m in (r.get("media_ids") or [])]
+    monkeypatch.setattr(IG, "recent_media", media)
     d = tmp_path / "posts" / DAY
     d.mkdir(parents=True)
     for i in (1, 2):

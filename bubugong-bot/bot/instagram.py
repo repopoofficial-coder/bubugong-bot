@@ -60,8 +60,18 @@ def _check(r):
     return body
 
 
+_ME = {}
+
+
 def me():
-    """토큰 확인: {'user_id': ..., 'username': ...}"""
+    """토큰 확인: {'user_id': ..., 'username': ...}. 한 번 실행에서 한 번만 호출(API 호출 수 절약)."""
+    if _ME:
+        return _ME
+    _ME.update(_me())
+    return _ME
+
+
+def _me():
     uid = os.environ.get("IG_USER_ID", "").strip()
     if uid:  # 통합 로그인: 시스템 사용자 토큰 + 인스타 계정 ID
         info = _get(uid, fields="id,username")
@@ -121,14 +131,15 @@ def public_urls(jpgs):
 LAST_MEDIA_ID = None
 
 
-def _wait_ready(container_id, tries=30):
+def _wait_ready(container_id, tries=30, every=4):
+    time.sleep(2)
     for _ in range(tries):
         st = _get(container_id, fields="status_code").get("status_code")
         if st == "FINISHED":
             return
         if st in ("ERROR", "EXPIRED"):
             raise RuntimeError(f"Instagram 컨테이너 상태 {st}")
-        time.sleep(4)
+        time.sleep(every)
     raise RuntimeError("Instagram 처리 대기 시간 초과")
 
 
@@ -185,10 +196,23 @@ def publish_reel(video, caption, day="post", comment=None):
     ig = me()["user_id"]
     cid = _post(f"{ig}/media", media_type="REELS", video_url=url, caption=caption,
                 share_to_feed="true" if os.environ.get("REEL_TO_FEED") == "1" else "false")["id"]
-    _wait_ready(cid, tries=90)  # 영상 처리는 최대 6분 대기
+    _wait_ready(cid, tries=40, every=10)  # 영상 처리는 최대 약 7분, 10초 간격(호출 수 절약)
     media_id = _post(f"{ig}/media_publish", creation_id=cid)["id"]
     LAST_MEDIA_ID = media_id
     return _finish(media_id, comment)
+
+
+# ---------------------------------------------------------------- 호출 한도
+def is_rate_limit(err):
+    """앱/계정 호출 한도 오류인지(code 4·17·32·613). 이때는 실패로 두지 않고 잠시 뒤 다시 시도."""
+    t = str(err)
+    return any(f"(code {c})" in t for c in (4, 17, 32, 613)) or "request limit" in t.lower()
+
+
+def recent_media(limit=20):
+    """최근 게시물 [{id, caption, comments_count, timestamp, permalink}] — 호출 1번."""
+    ig = me()["user_id"]
+    return _get(f"{ig}/media", fields="id,caption,comments_count,timestamp,permalink", limit=limit).get("data", [])
 
 
 # ---------------------------------------------------------------- comments → 분석표 DM
@@ -250,25 +274,33 @@ def _try_metrics(path, metrics, **params):
     return out, errs
 
 
-def account_insights(days=7):
-    """계정 기본 정보 + 최근 N일 계정 지표 + 최근 게시물 지표."""
-    import time
+def account_insights(days=7, n_media=6):
+    """계정 기본 정보 + 최근 N일 계정 지표 + 최근 게시물 지표. 호출 수를 줄이려 지표를 한 번에 묶어 요청
+    (작은 계정은 시간당 호출 한도가 작아서, 이 명령이 업로드를 막지 않게)."""
+    import time as _t
     uid = os.environ.get("IG_USER_ID", "").strip()
-    res = {"profile": _get(uid, fields="username,followers_count,follows_count,media_count")}
-    until = int(time.time())
-    since = until - days * 86400
-    acc, aerr = _try_metrics(f"{uid}/insights", ["reach", "views", "profile_views", "website_clicks", "accounts_engaged",
-                                                 "total_interactions", "likes", "comments", "saves", "shares", "follows_and_unfollows",
-                                                 "profile_links_taps"],
-                             period="day", metric_type="total_value", since=since, until=until)
-    res["account"], res["account_errors"] = acc, aerr
-    media = _get(f"{uid}/media", fields="id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count", limit=30).get("data", [])
+    res = {"profile": _get(uid, fields="username,followers_count,follows_count,media_count"), "account_errors": {}}
+    until = int(_t.time())
+    try:
+        body = _get(f"{uid}/insights", metric="reach,views,profile_views,website_clicks,accounts_engaged,total_interactions,"
+                    "likes,comments,saves,shares,follows_and_unfollows,profile_links_taps",
+                    period="day", metric_type="total_value", since=until - days * 86400, until=until)
+        res["account"] = {d["name"]: (d.get("total_value") or {}).get("value") for d in body.get("data", [])}
+    except RuntimeError as e:
+        res["account"], res["account_errors"] = {}, {"all": str(e)[:200]}
+    media = _get(f"{uid}/media", fields="id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count",
+                 limit=n_media).get("data", [])
     for m in media:
-        reel = m.get("media_product_type") == "REELS"
-        mets = ["reach", "views", "saved", "shares", "likes", "comments", "total_interactions", "follows", "profile_visits"]
-        if reel:
-            mets += ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"]
-        m["insights"], m["insight_errors"] = _try_metrics(f"{m['id']}/insights", mets)
         m["caption"] = (m.get("caption") or "")[:60]
+        if res["account_errors"]:  # 권한이 없으면 게시물 지표도 안 됨: 호출하지 않는다
+            continue
+        mets = "reach,views,saved,shares,likes,comments,total_interactions"
+        if m.get("media_product_type") == "REELS":
+            mets += ",ig_reels_avg_watch_time"
+        try:
+            m["insights"] = {d["name"]: (d.get("values") or [{}])[-1].get("value", (d.get("total_value") or {}).get("value"))
+                             for d in _get(f"{m['id']}/insights", metric=mets).get("data", [])}
+        except RuntimeError as e:
+            m["insight_error"] = str(e)[:160]
     res["media"] = media
     return res
