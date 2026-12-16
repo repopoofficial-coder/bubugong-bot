@@ -125,10 +125,13 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-16-pm": {
-   "status": "reported",
+   "status": "retry_wait",
    "buttons_msg": 117,
    "images_hash": "57fca7b491c72123",
-   "reported_at": "2026-12-16T15:02+09:00"
+   "reported_at": "2026-12-16T15:02+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)",
+   "retries": 1,
+   "retry_at": "2026-12-16T18:57+09:00"
   }
  },
  "dm_done": [],
@@ -142,6 +145,7 @@
   "18110129516629897": 1,
   "18500209351105133": 1,
   "17959516485293081": 1,
-  "18024702416986650": 1
+  "18024702416986650": 1,
+  "18140197651658446": 1
  }
 }
