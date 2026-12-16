@@ -107,13 +107,22 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-16": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 104,
    "images_hash": "47560a8a648b35f1",
    "reported_at": "2026-12-16T06:57+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-16T11:47+09:00"
+   "retry_at": "2026-12-16T11:47+09:00",
+   "permalink": "https://www.instagram.com/p/Dg_g0EoiT2D/",
+   "media_ids": [
+    "18024702416986650",
+    "17970563585982987"
+   ],
+   "reel_link": "https://www.instagram.com/reel/Dg_lQrXMyZh/",
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-16-bujeon-masan.html",
+   "published_at": "2026-12-16T11:57+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-16-pm": {
    "status": "new"
@@ -129,6 +138,7 @@
   "18102154556665532": 1,
   "18110129516629897": 1,
   "18500209351105133": 1,
-  "17959516485293081": 1
+  "17959516485293081": 1,
+  "18024702416986650": 1
  }
 }
