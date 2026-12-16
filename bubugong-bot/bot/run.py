@@ -242,8 +242,21 @@ def dm_text_of(day, rec):
     return DM_TEXT.format(url=rec["report_url"])
 
 
+def general_dm(st, n=6):
+    """봇이 올리지 않은 글(고정 게시물 등)에 '분석표' 댓글이 달리면: 최근 분석표 모음."""
+    recs = sorted(((k, r) for k, r in st["days"].items() if r.get("status") == "published" and r.get("report_url")),
+                  key=lambda kr: kr[1].get("published_at") or kr[0], reverse=True)[:n]
+    lines = []
+    for k, r in recs:
+        f = post_dir(k) / "caption.txt"
+        head = f.read_text(encoding="utf-8").split("\n")[0][:40] if f.exists() else k
+        lines.append(f"· {head}\n  {r['report_url']}")
+    return ("안녕하세요, 부산부동산공부방(부부공)이에요 😊\n최근 올린 게시물의 상세 분석표를 모아 드려요.\n\n" + "\n".join(lines) +
+            "\n\n게시물마다 댓글로 '분석표'를 남기면 그 주제의 세부 분석을 바로 보내 드려요. 같이 공부해요!")[:990]
+
+
 def handle_comments(tg, st, now):
-    """최근 7일 게시물 댓글에서 '분석표'를 찾아 DM(비공개 답장) + 공개 답글. DRY_RUN=0일 때만."""
+    """최근 게시물(직접 올린 고정 게시물 포함) 댓글에서 '분석표'를 찾아 DM(비공개 답장) + 공개 답글. DRY_RUN=0일 때만."""
     if os.environ.get("DRY_RUN", "1") != "0":
         return
     from bot import instagram
@@ -255,39 +268,42 @@ def handle_comments(tg, st, now):
     except Exception as e:
         counts = {}
         errors.append(f"게시물 목록 읽기 실패: {str(e)[:150]}")
-    for day, rec in sorted(st["days"].items()):
-        if rec.get("status") != "published" or not rec.get("report_url") or not rec.get("media_ids"):
-            continue
+    owner = {}  # media id → (day, rec): 봇이 올린 게시물
+    for day, rec in st["days"].items():
+        if rec.get("status") == "published" and rec.get("report_url"):
+            for mid in rec.get("media_ids") or []:
+                owner[mid] = (day, rec)
+    for mid, n in counts.items():  # 고정 게시물처럼 직접 올린 글도 포함(댓글 단 사람에게 분석표 모음)
+        if n <= seen.get(mid, 0):
+            continue  # 새 댓글이 없으면 댓글 목록을 읽지 않는다(호출 수 절약)
         try:
-            age = now - datetime.fromisoformat(rec.get("published_at") or day[:10] + "T10:00").replace(tzinfo=KST)
-        except ValueError:
+            comments = instagram.list_comments(mid)
+            seen[mid] = n
+        except Exception as e:
+            errors.append(f"댓글 읽기 실패: {str(e)[:150]}")
             continue
-        if age.days >= 7:
-            continue
-        for mid in rec["media_ids"]:
-            if mid not in counts or counts[mid] <= seen.get(mid, 0):
-                continue  # 새 댓글이 없으면 댓글 목록을 읽지 않는다(호출 수 절약)
-            try:
-                comments = instagram.list_comments(mid)
-                seen[mid] = counts[mid]
-            except Exception as e:
-                errors.append(f"댓글 읽기 실패: {str(e)[:150]}")
+        day, rec = owner.get(mid, (None, None))
+        for c in comments:
+            if c["id"] in done or KEYWORD not in (c.get("text") or "").replace(" ", ""):
                 continue
-            for c in comments:
-                if c["id"] in done or KEYWORD not in (c.get("text") or "").replace(" ", ""):
+            try:  # 비공개 답장은 댓글 단 지 7일 안에만 가능
+                if now - datetime.fromisoformat(c["timestamp"].replace("+0000", "+00:00")) > timedelta(days=7):
+                    done.append(c["id"])
                     continue
-                try:
-                    instagram.private_reply(c["id"], dm_text_of(day, rec))
-                    sent += 1
-                except Exception as e:
-                    errors.append(f"DM 실패({c.get('username') or c['id']}): {str(e)[:150]}")
-                    done.append(c["id"])  # 같은 댓글로 계속 실패하지 않게
-                    continue
-                try:
-                    instagram.reply_comment(c["id"], REPLY_TEXT)
-                except Exception as e:
-                    errors.append(f"답글 실패: {str(e)[:120]}")
-                done.append(c["id"])
+            except (KeyError, ValueError):
+                pass
+            try:
+                instagram.private_reply(c["id"], dm_text_of(day, rec) if rec else general_dm(st))
+                sent += 1
+            except Exception as e:
+                errors.append(f"DM 실패({c.get('username') or c['id']}): {str(e)[:150]}")
+                done.append(c["id"])  # 같은 댓글로 계속 실패하지 않게
+                continue
+            try:
+                instagram.reply_comment(c["id"], REPLY_TEXT)
+            except Exception as e:
+                errors.append(f"답글 실패: {str(e)[:120]}")
+            done.append(c["id"])
     st["dm_done"] = done[-2000:]
     if sent:
         tg.send_message(f"📩 분석표 DM {sent}건 보냈어요.")

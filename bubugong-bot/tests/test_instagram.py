@@ -276,3 +276,16 @@ def test_retry_skips_when_already_posted(monkeypatch):
                                                "retry_at": "2026-12-09T11:00", "buttons_msg": 1}}})
     R.tick(FakeTG(), at("11:30"))
     assert status() == "published" and not calls
+
+
+def test_comment_on_pinned_post_gets_report_list(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    R.save_state({"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "https://r/a.html",
+                                               "published_at": "2026-12-09T10:00"}}})
+    monkeypatch.setattr(IG, "recent_media", lambda limit=20: [{"id": "PIN", "comments_count": 1}, {"id": "M1", "comments_count": 0}])
+    monkeypatch.setattr(IG, "list_comments", lambda mid: [{"id": "p1", "text": "분석표 주세요", "timestamp": "2026-12-09T01:00:00+0000"}])
+    dms = []
+    monkeypatch.setattr(IG, "private_reply", lambda cid, text: dms.append((cid, text)))
+    monkeypatch.setattr(IG, "reply_comment", lambda cid, text: None)
+    R.tick(FakeTG(), at("11:00"))
+    assert dms and dms[0][0] == "p1" and "https://r/a.html" in dms[0][1]
