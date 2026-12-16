@@ -29,7 +29,14 @@
    "media_product_type": "FEED",
    "media_type": "CAROUSEL_ALBUM",
    "permalink": "https://www.instagram.com/p/DhASE_2lDwI/",
-   "timestamp": "2026-12-16T09:28:45+0000"
+   "timestamp": "2026-12-16T09:28:45+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #해운대구아파트 #해운대구부",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-16T10:18:51+0000"
+    }
+   ]
   },
   {
    "id": "17970563585982987",
@@ -49,7 +56,14 @@
    "media_product_type": "FEED",
    "media_type": "CAROUSEL_ALBUM",
    "permalink": "https://www.instagram.com/p/Dg_g0EoiT2D/",
-   "timestamp": "2026-12-16T02:18:18+0000"
+   "timestamp": "2026-12-16T02:18:18+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #부전마산선 #부전마산복선전",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-16T02:56:55+0000"
+    }
+   ]
   },
   {
    "id": "18140197651658446",
@@ -59,7 +73,14 @@
    "media_product_type": "REELS",
    "media_type": "VIDEO",
    "permalink": "https://www.instagram.com/reel/Dg9JxOEAA_-/",
-   "timestamp": "2026-12-15T04:18:52+0000"
+   "timestamp": "2026-12-15T04:18:52+0000",
+   "comments": [
+    {
+     "text": "❤️",
+     "username": "jejunnnnnnnn",
+     "timestamp": "2026-12-16T08:32:00+0000"
+    }
+   ]
   },
   {
    "id": "18124718377973259",
@@ -72,5 +93,5 @@
    "timestamp": "2026-12-15T03:18:25+0000"
   }
  ],
- "fetched_at": "2026-12-17T07:34:29.122370+09:00"
+ "fetched_at": "2026-12-17T07:36:00.171392+09:00"
 }
