@@ -125,7 +125,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-16-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 117,
+   "images_hash": "57fca7b491c72123",
+   "reported_at": "2026-12-16T15:02+09:00"
   }
  },
  "dm_done": [],
