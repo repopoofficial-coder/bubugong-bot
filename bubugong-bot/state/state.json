@@ -143,14 +143,17 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-17": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 127,
+   "images_hash": "2bb62b456eaab984",
+   "reported_at": "2026-12-17T07:07+09:00"
   },
   "2026-12-17-pm": {
    "status": "new"
   }
  },
  "dm_done": [],
- "reco_day": "2026-12-16",
+ "reco_day": "2026-12-17",
  "reco_seen": [],
  "comment_counts": {
   "17919765768509937": 1,
