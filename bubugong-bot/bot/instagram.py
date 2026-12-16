@@ -292,6 +292,12 @@ def account_insights(days=7, n_media=6):
                  limit=n_media).get("data", [])
     for m in media:
         m["caption"] = (m.get("caption") or "")[:60]
+        if m.get("comments_count"):  # 댓글 확인용(DM 진단): 내용 앞부분만
+            try:
+                m["comments"] = [{"text": (c.get("text") or "")[:30], "username": c.get("username"), "timestamp": c.get("timestamp")}
+                                 for c in list_comments(m["id"])]
+            except RuntimeError as e:
+                m["comments_error"] = str(e)[:160]
         if res["account_errors"]:  # 권한이 없으면 게시물 지표도 안 됨: 호출하지 않는다
             continue
         mets = "reach,views,saved,shares,likes,comments,total_interactions"
