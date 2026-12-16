@@ -37,6 +37,7 @@ cd /home/claude/busan/insta
 - 템플릿: `make_week_1214.py`를 복사해 `make_week_MMDD.py`로 만든다. 날짜마다 함수 하나가 slides·caption·tags·report를 돌려준다.
 - 실행: `python3 make_week_MMDD.py` → `out_posts/날짜/`(01~06.png, caption.txt, comment.txt, report.txt, reel.mp4)와
   `/home/claude/repo-bot/docs/r/날짜-slug.html`(분석표) 생성.
+- 릴스(2026-12-17 결정): 카드 넘김 영상이 아니라 **요약 표지 한 장을 8~9초로 움직인 영상**(`make_summary_reel.build(spec)`, 템플릿이 summary.json과 reel.mp4를 자동 생성). 제목 → 숫자 3칸 차례로 → 한 줄 결론 → '게시물 · 분석표 DM' 안내. 다른 스크립트로 만든 게시물도 summary.json(chip·kicker·title·nums·line·paper)을 만들어 같은 방식으로.
 - 장 구성(6장): ① `c.summary_cover`(요약 표지: 큰 제목 + 숫자 3칸 + 한 줄 결론) ②~⑤ `c.page` 본문 ⑥ 정리 + 분석표 안내(note=투자 권유 아님).
 - 표지 색: 짝수일 흰 표지, 홀수일 노랑 표지(번갈아). 노랑만 연속으로 쓰지 않는다(사용자 지시: 전부 노랑이면 눈 아픔). make_week 템플릿의 SC()가 자동 처리.
 - 숫자 3칸·한 줄 결론은 표지만 봐도 결론이 보이게. 표지 제목 글꼴(Black Han Sans)에 ㎡ 금지(84타입으로), "TOP5"처럼 숫자 5를 영문 뒤에 붙이지 않는다.

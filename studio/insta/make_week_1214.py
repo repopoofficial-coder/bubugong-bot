@@ -18,9 +18,16 @@ N = 6
 CUR_DAY = ['']
 
 
+SPEC = {}
+
+
 def SC(*a, **k):
-    """요약 표지. 짝수일 흰 표지, 홀수일 노랑 표지(노랑은 번갈아 배급)."""
-    return c.summary_cover(*a, paper=int(CUR_DAY[0][-2:]) % 2 == 0, **k)
+    """요약 표지. 짝수일 흰 표지, 홀수일 노랑 표지(노랑은 번갈아 배급). 같은 내용으로 요약 릴스도 만든다."""
+    paper = int(CUR_DAY[0][-2:]) % 2 == 0
+    chip, kicker, title, nums, line = a[:5]
+    SPEC.clear()
+    SPEC.update(chip=chip, kicker=kicker, title=title, nums=[list(n) for n in nums], line=line.replace('<br>', ' '), paper=paper)
+    return c.summary_cover(*a, paper=paper, **k)
 NOTE = '투자 권유가 아닌 공부 자료예요   '
 CTA = '<p class="bd" style="margin-top:56px">댓글에 <b>분석표</b>라고 남기면 {} DM으로 보내 드려요.</p>'
 SRC_MOLIT = '· 국토교통부 아파트 매매 실거래(해제 거래 제외, 2015.12~2026.11 신고분). 84타입은 전용 80~86㎡.'
@@ -509,7 +516,6 @@ def d1219():
 DAYS = {'2026-12-14': d1214, '2026-12-15': d1215, '2026-12-16': d1216, '2026-12-17': d1217, '2026-12-18': d1218, '2026-12-19': d1219}
 
 if __name__ == '__main__':
-    import make_reel
     for day in (sys.argv[1:] or DAYS):
         CUR_DAY[0] = day
         p = DAYS[day]()
@@ -520,5 +526,9 @@ if __name__ == '__main__':
         open(os.path.join(out, 'comment.txt'), 'w', encoding='utf-8').write(p['tags'] + '\n')
         open(os.path.join(out, 'report.txt'), 'w', encoding='utf-8').write(url + '\n')
         open(f"{DOCS}{day}-{p['slug']}.html", 'w', encoding='utf-8').write(p['report'])
-        make_reel.build(out, os.path.join(out, 'reel.mp4'), p['reel'])
+        # 릴스 = 요약 표지 한 장을 8~9초로 움직인 영상(2026-12-17 사용자 결정)
+        import json
+        import make_summary_reel
+        json.dump(SPEC, open(os.path.join(out, 'summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        make_summary_reel.build(SPEC, os.path.join(out, 'reel.mp4'))
         print('ok', day)
