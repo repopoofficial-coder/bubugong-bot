@@ -274,7 +274,7 @@ def _try_metrics(path, metrics, **params):
     return out, errs
 
 
-def account_insights(days=7, n_media=6):
+def account_insights(days=7, n_media=12):
     """계정 기본 정보 + 최근 N일 계정 지표 + 최근 게시물 지표. 호출 수를 줄이려 지표를 한 번에 묶어 요청
     (작은 계정은 시간당 호출 한도가 작아서, 이 명령이 업로드를 막지 않게)."""
     import time as _t
