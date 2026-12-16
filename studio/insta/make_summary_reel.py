@@ -94,18 +94,20 @@ def build(spec, out, dur=DUR):
     line_h = int(ts * 1.18)
     num_sizes = []
     col_w = (R - L) // 3
-    for _, v, _ in spec['nums']:  # 값이 칸에 들어가는 크기
-        s = 132
-        while font("bhs", s).getlength(v) > col_w - 56 and s > 50:
+    parts_of = [v.split(' · ') for _, v, _ in spec['nums']]  # 'A · B' 값은 두 줄로
+    for parts in parts_of:  # 값이 칸에 들어가는 크기
+        s = 132 if len(parts) == 1 else 96
+        while max(font("bhs", s).getlength(x) for x in parts) > col_w - 56 and s > 50:
             s -= 4
         num_sizes.append(s)
+    blk = [int(sz * (1 + 1.05 * (len(pp) - 1))) for sz, pp in zip(num_sizes, parts_of)]
     f_nums = [font('bhs', s) for s in num_sizes]
     concl = wrap(plain(spec['line']), f_line, R - L)[:3]
-    total = 200 + line_h * len(lines) + 100 + 70 + max(num_sizes) + 90 + 120 + 76 * len(concl) + 70 + 96
+    total = 200 + line_h * len(lines) + 100 + 70 + max(blk) + 90 + 120 + 76 * len(concl) + 70 + 96
     top = max(TOP, int((TOP + 1560) / 2 - total / 2))
     title_y = top + 200
     nums_y = title_y + line_h * len(lines) + 100
-    line_y = nums_y + 70 + max(num_sizes) + 90 + 120
+    line_y = nums_y + 70 + max(blk) + 90 + 120
     cta = '자세한 건 게시물에서  ·  댓글 「분석표」 → DM'
 
     # 고정 배경(칩·윗글)
@@ -158,9 +160,10 @@ def build(spec, out, dur=DUR):
             gcol = tuple(int(bg[c] + (GREY[c] - bg[c]) * q) for c in range(3))
             d.line([x0, nums_y - 26, x0 + col_w - 20, nums_y - 26], fill=col, width=5)
             d.text((x0, yy), lab, font=f_lab, fill=gcol)
-            d.text((x0, yy + 60), count_text(val, (t - t0) / 0.8), font=fn, fill=col)
+            for j, part in enumerate(parts_of[k]):
+                d.text((x0, yy + 60 + int(j * sz * 1.05)), count_text(part, (t - t0) / 0.8), font=fn, fill=col)
             for j, sl in enumerate(wrap(sub, f_sub, col_w - 20)[:2]):
-                d.text((x0, yy + 76 + max(num_sizes) + 14 + j * 40), sl, font=f_sub, fill=gcol)
+                d.text((x0, yy + 76 + max(blk) + 14 + j * 40), sl, font=f_sub, fill=gcol)
         # 한 줄 결론
         if t >= T_LINE:
             q = ease((t - T_LINE) / 0.5)
