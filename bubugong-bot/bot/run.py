@@ -400,7 +400,7 @@ def send_preview(tg, day, rec, revised=False):
         text += "\n\n🎬 릴스는 직접 올려 주세요: 위 영상 저장 → 인스타 앱 릴스 → 인기 음원 → 바로 아래 메시지의 캡션 붙여넣기"
         try:
             tg.send_video(str(reel_of(day)), f"🎬 {day} 릴스 (저장해서 앱으로 올리기)")
-            tg.send_message(reel_caption_of(day, rec)[:4000])  # 길게 눌러 복사하기 좋게 캡션만 따로
+            tg.send_message((reel_caption_of(day, rec) + ("\n\n" + comment_of(day) if comment_of(day) else ""))[:4000])  # 길게 눌러 복사(해시태그 포함)
         except Exception as e:
             text += f" — 영상 전송 실패: {str(e)[:80]}"
     elif reel_of(day):
