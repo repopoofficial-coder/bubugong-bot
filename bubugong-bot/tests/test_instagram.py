@@ -166,21 +166,22 @@ def test_reel_failure_keeps_carousel(monkeypatch):
     assert status() == "published" and any("릴스 업로드 실패" in t for _, t, _ in tg.sent)
 
 
-def test_comment_keyword_sends_dm_once(monkeypatch):
+def test_any_comment_sends_dm_once_per_person(monkeypatch):
     monkeypatch.setenv("DRY_RUN", "0")
     st = {"offset": 0, "days": {DAY: {"status": "published", "media_ids": ["M1"], "report_url": "https://r/a.html",
                                        "published_at": "2026-12-09T10:00"}}}
     R.save_state(st)
-    comments = [{"id": "c1", "text": "분석표 부탁해요!"}, {"id": "c2", "text": "좋은 정보 감사"},
-                {"id": "c3", "text": "분 석 표"}]
+    monkeypatch.setattr(IG, "me", lambda: {"user_id": "1", "username": "bubugong_official"})
+    comments = [{"id": "c1", "text": "분석표 부탁해요!", "username": "a"}, {"id": "c2", "text": "좋은 정보 감사", "username": "b"},
+                {"id": "c3", "text": "또 남겨요", "username": "a"}, {"id": "c4", "text": "#부부공", "username": "bubugong_official"}]
     dms, replies = [], []
     monkeypatch.setattr(IG, "list_comments", lambda mid: comments)
     monkeypatch.setattr(IG, "private_reply", lambda cid, text: dms.append((cid, text)))
     monkeypatch.setattr(IG, "reply_comment", lambda cid, text: replies.append(cid))
     tg = FakeTG()
     R.tick(tg, at("11:00"))
-    assert [d[0] for d in dms] == ["c1", "c3"] and "https://r/a.html" in dms[0][1]
-    assert replies == ["c1", "c3"] and "DM 2건" in tg.last()
+    assert [d[0] for d in dms] == ["c1", "c2"] and "https://r/a.html" in dms[0][1]  # 아무 댓글이나, 사람당 한 번, 우리 계정 제외
+    assert replies == ["c1", "c2"] and "DM 2건" in tg.last()
     R.tick(tg, at("12:00"))
     assert len(dms) == 2  # 같은 댓글에 두 번 보내지 않음
 

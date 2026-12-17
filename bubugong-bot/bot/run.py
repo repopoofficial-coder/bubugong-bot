@@ -230,7 +230,7 @@ def report_url_of(day):
 
 DM_TEXT = ("안녕하세요, 부산부동산공부방(부부공)이에요 😊\n요청하신 분석표예요 👉 {url}\n"
            "궁금한 점은 DM으로 편하게 물어보세요. 같이 공부해요!")
-REPLY_TEXT = "요청하신 자료 DM으로 보내드렸어요 📩 메시지함(요청함)을 확인해 주세요!"
+REPLY_TEXT = "댓글 고마워요! 이 게시물의 세부 분석을 DM으로 보내드렸어요 📩 메시지함(요청함)을 확인해 주세요!"
 KEYWORD = "분석표"
 
 
@@ -252,7 +252,7 @@ def general_dm(st, n=6):
         head = f.read_text(encoding="utf-8").split("\n")[0][:40] if f.exists() else k
         lines.append(f"· {head}\n  {r['report_url']}")
     return ("안녕하세요, 부산부동산공부방(부부공)이에요 😊\n최근 올린 게시물의 상세 분석표를 모아 드려요.\n\n" + "\n".join(lines) +
-            "\n\n게시물마다 댓글로 '분석표'를 남기면 그 주제의 세부 분석을 바로 보내 드려요. 같이 공부해요!")[:990]
+            "\n\n게시물마다 댓글을 남기면 그 주제의 세부 분석을 바로 보내 드려요. 같이 공부해요!")[:990]
 
 
 def handle_comments(tg, st, now):
@@ -262,6 +262,11 @@ def handle_comments(tg, st, now):
     from bot import instagram
     done = st.setdefault("dm_done", [])
     seen = st.setdefault("comment_counts", {})
+    users = st.setdefault("dm_users", [])
+    try:
+        own = instagram.me().get("username") or ""
+    except Exception:
+        own = ""
     sent, errors = 0, []
     try:
         counts = {m["id"]: m.get("comments_count", 0) for m in instagram.recent_media(25)}
@@ -284,7 +289,9 @@ def handle_comments(tg, st, now):
             continue
         day, rec = owner.get(mid, (None, None))
         for c in comments:
-            if c["id"] in done or KEYWORD not in (c.get("text") or "").replace(" ", ""):
+            # 2026-12-17 사용자 결정: '분석표'가 아니어도 댓글을 달면 모두 DM. 우리 계정 댓글·같은 사람 두 번째 댓글은 제외
+            user = c.get("username") or ""
+            if c["id"] in done or (own and user == own) or (user and f"{mid}:{user}" in users):
                 continue
             try:  # 비공개 답장은 댓글 단 지 7일 안에만 가능
                 if now - datetime.fromisoformat(c["timestamp"].replace("+0000", "+00:00")) > timedelta(days=7):
@@ -295,6 +302,8 @@ def handle_comments(tg, st, now):
             try:
                 instagram.private_reply(c["id"], dm_text_of(day, rec) if rec else general_dm(st))
                 sent += 1
+                if user:
+                    users.append(f"{mid}:{user}")
             except Exception as e:
                 errors.append(f"DM 실패({c.get('username') or c['id']}): {str(e)[:150]}")
                 done.append(c["id"])  # 같은 댓글로 계속 실패하지 않게
@@ -305,8 +314,9 @@ def handle_comments(tg, st, now):
                 errors.append(f"답글 실패: {str(e)[:120]}")
             done.append(c["id"])
     st["dm_done"] = done[-2000:]
+    st["dm_users"] = users[-2000:]
     if sent:
-        tg.send_message(f"📩 분석표 DM {sent}건 보냈어요.")
+        tg.send_message(f"📩 댓글 단 분께 세부 분석 DM {sent}건 보냈어요.")
     if errors and st.get("dm_error_day") != now.strftime("%Y-%m-%d"):
         st["dm_error_day"] = now.strftime("%Y-%m-%d")  # 오류 알림은 하루 한 번
         tg.send_message("⚠️ 분석표 자동 DM 오류\n" + "\n".join(errors[:5]))

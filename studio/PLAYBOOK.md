@@ -59,7 +59,7 @@ cd /home/claude/busan/insta
 python3 /home/claude/repo-bot/studio/caption_cta.py
 python3 /home/claude/repo-bot/studio/make_dm.py
 ```
-- dm.txt = 분석표의 한 줄 결론·핵심 숫자·짚어 볼 점·목차 + 링크. '분석표' 댓글을 단 사람에게 이 글이 DM으로 간다(950자 안쪽).
+- dm.txt = 분석표의 한 줄 결론·핵심 숫자·짚어 볼 점·목차 + 링크. 댓글을 단 사람 누구에게나(2026-12-17 결정, 키워드 없이) 이 글이 DM으로 간다(950자 안쪽).
 ```
 cp out_posts/날짜/* /home/claude/repo-bot/bubugong-bot/posts/날짜/     (날짜마다)
 cd /home/claude/repo-bot && git add bubugong-bot/posts docs/r studio && git commit && git push origin main

@@ -108,7 +108,7 @@ def build(spec, out, dur=DUR):
     title_y = top + 200
     nums_y = title_y + line_h * len(lines) + 100
     line_y = nums_y + 70 + max(blk) + 90 + 120
-    cta = '자세한 건 게시물에서  ·  댓글 「분석표」 → DM'
+    cta = '자세한 건 게시물에서  ·  댓글 남기면 → 세부 분석 DM'
 
     # 고정 배경(칩·윗글)
     base = Image.new('RGB', (W, H), bg)
