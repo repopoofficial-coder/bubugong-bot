@@ -131,6 +131,7 @@ def _setup_post(extra):
 
 
 def test_publish_with_reel_and_report(monkeypatch):
+    monkeypatch.setenv("REEL_MODE", "auto")
     monkeypatch.setenv("DRY_RUN", "0")
     _setup_post({"reel.mp4": b"vid", "report.txt": "https://x.github.io/r/a.html", "comment.txt": "#부부공"})
 
@@ -155,6 +156,7 @@ def test_publish_with_reel_and_report(monkeypatch):
 
 
 def test_reel_failure_keeps_carousel(monkeypatch):
+    monkeypatch.setenv("REEL_MODE", "auto")
     monkeypatch.setenv("DRY_RUN", "0")
     _setup_post({"reel.mp4": b"vid"})
     monkeypatch.setattr(IG, "publish", lambda *a, **k: "https://www.instagram.com/p/car/")
@@ -290,3 +292,16 @@ def test_comment_on_pinned_post_gets_report_list(monkeypatch):
     monkeypatch.setattr(IG, "reply_comment", lambda cid, text: None)
     R.tick(FakeTG(), at("11:00"))
     assert dms and dms[0][0] == "p1" and "https://r/a.html" in dms[0][1]
+
+
+def test_manual_reel_mode_sends_video_and_skips_publish(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    (R.post_dir(DAY) / "reel.mp4").write_bytes(b"x")
+    reels = []
+    monkeypatch.setattr(IG, "publish", lambda *a, **k: "https://p/1")
+    monkeypatch.setattr(IG, "publish_reel", lambda *a, **k: reels.append(1) or "r")
+    tg = FakeTG()
+    R.tick(tg, at("07:30"))
+    assert tg.videos and any("릴스" in str(x) for x in tg.sent)
+    R.tick(tg, at("11:00"))
+    assert status() == "published" and not reels and "직접 올려" in tg.last()

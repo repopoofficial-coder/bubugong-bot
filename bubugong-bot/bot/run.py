@@ -148,7 +148,9 @@ def publish(tg, day, rec, reason):
             return
         rec["media_ids"] = [getattr(instagram, "LAST_MEDIA_ID", None)]
         msg = f"✅ 인스타 업로드 완료 ({reason})\n{rec['permalink']}"
-        reel = reel_of(day)
+        reel = reel_of(day) if not reel_manual() else None  # 수동 모드: 릴스는 사용자가 앱에서 음악과 함께 올린다
+        if reel_of(day) and reel_manual():
+            msg += "\n🎬 릴스는 직접 올려 주세요 (아침 보고의 영상 + 릴스 캡션, 음악 넣기)"
         if reel:  # 릴스는 실패해도 카드뉴스 게시는 성공으로 둔다
             instagram.LAST_MEDIA_ID = None
             try:
@@ -213,6 +215,12 @@ def comment_of(day):
     return f.read_text(encoding="utf-8").strip() if f.exists() else ""
 
 
+def reel_manual():
+    """REEL_MODE=manual(기본): 봇은 카드뉴스만, 릴스는 사용자가 앱에서 인기 음원을 붙여 직접 올린다(2026-12-17).
+    API로 올린 릴스는 나중에 음악을 넣을 수 없어서. REEL_MODE=auto 면 예전처럼 봇이 릴스도 올림."""
+    return os.environ.get("REEL_MODE", "manual") != "auto"
+
+
 def reel_of(day):
     f = post_dir(day) / "reel.mp4"
     return f if f.exists() else None
@@ -269,15 +277,26 @@ def handle_comments(tg, st, now):
         own = ""
     sent, errors = 0, []
     try:
-        counts = {m["id"]: m.get("comments_count", 0) for m in instagram.recent_media(25)}
+        media = instagram.recent_media(25)
+        counts = {m["id"]: m.get("comments_count", 0) for m in media}
     except Exception as e:
-        counts = {}
+        media, counts = [], {}
         errors.append(f"게시물 목록 읽기 실패: {str(e)[:150]}")
     owner = {}  # media id → (day, rec): 봇이 올린 게시물
     for day, rec in st["days"].items():
         if rec.get("status") == "published" and rec.get("report_url"):
             for mid in rec.get("media_ids") or []:
                 owner[mid] = (day, rec)
+    by_caption = {}  # 직접 올린 릴스: 캡션 첫 줄이 같은 날의 분석을 보낸다
+    heads = {}
+    for day, rec in st["days"].items():
+        if rec.get("status") == "published" and rec.get("report_url"):
+            heads[reel_caption_of(day, rec).strip().split("\n")[0][:30]] = (day, rec)
+    for m in media:
+        if m["id"] not in owner:
+            h = (m.get("caption") or "").strip().split("\n")[0][:30]
+            if h in heads:
+                by_caption[m["id"]] = heads[h]
     for mid, n in counts.items():  # 고정 게시물처럼 직접 올린 글도 포함(댓글 단 사람에게 분석표 모음)
         if n <= seen.get(mid, 0):
             continue  # 새 댓글이 없으면 댓글 목록을 읽지 않는다(호출 수 절약)
@@ -287,7 +306,7 @@ def handle_comments(tg, st, now):
         except Exception as e:
             errors.append(f"댓글 읽기 실패: {str(e)[:150]}")
             continue
-        day, rec = owner.get(mid, (None, None))
+        day, rec = owner.get(mid) or by_caption.get(mid) or (None, None)
         for c in comments:
             # 2026-12-17 사용자 결정: '분석표'가 아니어도 댓글을 달면 모두 DM. 우리 계정 댓글·같은 사람 두 번째 댓글은 제외
             user = c.get("username") or ""
@@ -377,7 +396,14 @@ def send_preview(tg, day, rec, revised=False):
         text += f"\n\n💬 첫 댓글\n{comment_of(day)}"
     if report_url_of(day):
         text += f"\n\n📊 분석표 (댓글 '분석표' → 자동 DM)\n{report_url_of(day)}"
-    if reel_of(day):
+    if reel_of(day) and reel_manual():
+        text += "\n\n🎬 릴스는 직접 올려 주세요: 위 영상 저장 → 인스타 앱 릴스 → 인기 음원 → 바로 아래 메시지의 캡션 붙여넣기"
+        try:
+            tg.send_video(str(reel_of(day)), f"🎬 {day} 릴스 (저장해서 앱으로 올리기)")
+            tg.send_message(reel_caption_of(day, rec)[:4000])  # 길게 눌러 복사하기 좋게 캡션만 따로
+        except Exception as e:
+            text += f" — 영상 전송 실패: {str(e)[:80]}"
+    elif reel_of(day):
         text += "\n\n🎬 같은 내용 릴스도 함께 올라가요 (영상 위)"
         try:
             tg.send_video(str(reel_of(day)), "릴스 미리보기")

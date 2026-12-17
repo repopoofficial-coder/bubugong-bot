@@ -267,6 +267,7 @@ def test_handle_comments_pm_uses_pm_report(pm_dir, monkeypatch):
 
 
 def test_real_publish_pm_sets_report_url(pm_dir, monkeypatch):
+    monkeypatch.setenv("REEL_MODE", "auto")
     import bot.instagram as IG
     monkeypatch.setenv("DRY_RUN", "0")
     calls = []
