@@ -159,7 +159,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-17-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 146,
+   "images_hash": "883adb88f5c0d4df",
+   "reported_at": "2026-12-17T15:03+09:00"
   }
  },
  "dm_done": [
