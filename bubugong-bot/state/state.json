@@ -1,5 +1,5 @@
 {
- "offset": 93684726,
+ "offset": 93684739,
  "days": {
   "2026-12-08": {
    "status": "new",
@@ -143,13 +143,20 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-17": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 127,
    "images_hash": "2bb62b456eaab984",
    "reported_at": "2026-12-17T07:07+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-17T11:59+09:00"
+   "retry_at": "2026-12-17T11:59+09:00",
+   "permalink": "https://www.instagram.com/p/DhCG-jQlIfP/",
+   "media_ids": [
+    "18149260888597487"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-17-under5.html",
+   "published_at": "2026-12-17T12:12+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-17-pm": {
    "status": "new"
@@ -172,7 +179,8 @@
   "18102154556665532": 2,
   "17880278304585358": 1,
   "18078538394751085": 2,
-  "17919765768509937": 1
+  "17919765768509937": 1,
+  "18149260888597487": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
