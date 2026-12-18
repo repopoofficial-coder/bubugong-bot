@@ -1,10 +1,14 @@
 {
  "profile": {
   "id": "17841445152329284",
+  "biography": "부산 1주택러, 부린이의 공부방 ✏️\n같이 공부해서 좋은 집 사요 🏠\n👇 우리 아파트 몇 점?",
   "followers_count": 3,
   "follows_count": 0,
-  "media_count": 11,
-  "username": "bubugong_official"
+  "media_count": 15,
+  "name": "부산부동산공부방",
+  "profile_picture_url": "https://scontent-dfw5-1.xx.fbcdn.net/v/t51.82787-15/944453687_18079140512505078_3990603866173861129_n.jpg?_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=7d201b&_nc_ohc=RG2FbQz6MwkQ7kNvwGnZ3y-&_nc_oc=AdoesEmrIOkNYCLp1an3q4EdeZ8p-O0gpMSv_-X8yZ8rgTdluqqDvqxiZBlwF7DWzTg&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&edm=AJ-jyNUEAAAA&_nc_gid=2ixTvN2tdZh5vXeO-mCOsQ&oh=00_AQWx0s1DTNYRL-iEpHdxrklQv1-V_4E_ft1kkHsqsDiasA&oe=6B2AC300",
+  "username": "bubugong_official",
+  "website": "https://busan-score.store/"
  },
  "account_errors": {
   "all": "Instagram 오류: (#10) Application does not have permission for this action (code 10)"
@@ -12,10 +16,88 @@
  "account": {},
  "media": [
   {
+   "id": "18109077755529579",
+   "caption": "2026년 남구 아파트 시장, 한 해 동안 어땠을까요?\n📩 댓글만 남겨 주세요. 세부 분석을 DM으로 보내 ",
+   "comments_count": 1,
+   "like_count": 0,
+   "media_product_type": "FEED",
+   "media_type": "CAROUSEL_ALBUM",
+   "permalink": "https://www.instagram.com/p/DhFZu8djjlT/",
+   "timestamp": "2026-12-18T09:11:53+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #남구아파트 #남구부동산 #",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-18T09:56:33+0000"
+    }
+   ]
+  },
+  {
+   "id": "17982403095163095",
+   "caption": "5억 이하, 역 500m, 2010년 이후, 300세대 이상. 이 네 조건을 다 맞추는 부산 84타입 아파트",
+   "comments_count": 0,
+   "like_count": 0,
+   "media_product_type": "REELS",
+   "media_type": "VIDEO",
+   "permalink": "https://www.instagram.com/reel/DhFJRH0zhYV/",
+   "timestamp": "2026-12-18T06:49:08+0000"
+  },
+  {
+   "id": "18147646183741443",
+   "caption": "2019~2024년에 입주한 부산 새 아파트, 입주 첫 거래보다 지금 더 비쌀까요?\n📩 댓글만 남겨 주세요.",
+   "comments_count": 1,
+   "like_count": 0,
+   "media_product_type": "FEED",
+   "media_type": "CAROUSEL_ALBUM",
+   "permalink": "https://www.instagram.com/p/DhEqaJeDQ7Y/",
+   "timestamp": "2026-12-18T02:18:20+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #부산분양 #부산청약 #부산",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-18T02:59:26+0000"
+    }
+   ]
+  },
+  {
+   "id": "17933795733434439",
+   "caption": "2026년 수영구 아파트 시장, 한 해 동안 어땠을까요?\n📩 댓글만 남겨 주세요. 세부 분석을 DM으로 보내",
+   "comments_count": 1,
+   "like_count": 0,
+   "media_product_type": "FEED",
+   "media_type": "CAROUSEL_ALBUM",
+   "permalink": "https://www.instagram.com/p/DhC1gtDGjRH/",
+   "timestamp": "2026-12-17T09:16:52+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #수영구아파트 #수영구부동산",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-17T09:57:58+0000"
+    }
+   ]
+  },
+  {
+   "id": "18149260888597487",
+   "caption": "5억 이하, 역 500m, 2010년 이후, 300세대 이상. 이 네 조건을 다 맞추는 부산 84타입 아파트",
+   "comments_count": 1,
+   "like_count": 0,
+   "media_product_type": "FEED",
+   "media_type": "CAROUSEL_ALBUM",
+   "permalink": "https://www.instagram.com/p/DhCG-jQlIfP/",
+   "timestamp": "2026-12-17T02:30:15+0000",
+   "comments": [
+    {
+     "text": "#부부공 #부산부동산공부방 #부산아파트 #5억이하아파트",
+     "username": "bubugong_official",
+     "timestamp": "2026-12-17T03:12:41+0000"
+    }
+   ]
+  },
+  {
    "id": "17963027565278507",
    "caption": "2026년 해운대구 아파트 시장, 한 해 동안 어땠을까요?\n📩 세부 분석은 댓글에 \"분석표\" → DM으로 보",
    "comments_count": 0,
-   "like_count": 0,
+   "like_count": 1,
    "media_product_type": "REELS",
    "media_type": "VIDEO",
    "permalink": "https://www.instagram.com/reel/DhAX1oAz6qu/",
@@ -68,7 +150,7 @@
   {
    "id": "18140197651658446",
    "caption": "수영구 정비사업, 지금 어디까지 왔을까요?\n📩 세부 분석은 댓글에 \"분석표\" → DM으로 보내 드려요\n\n삼익",
-   "comments_count": 1,
+   "comments_count": 2,
    "like_count": 2,
    "media_product_type": "REELS",
    "media_type": "VIDEO",
@@ -101,78 +183,7 @@
    "media_type": "VIDEO",
    "permalink": "https://www.instagram.com/reel/Dg6aodUzT09/",
    "timestamp": "2026-12-14T02:48:23+0000"
-  },
-  {
-   "id": "17959516485293081",
-   "caption": "11월 부산에서 가장 많이 팔린 아파트는 어디일까요?\n\n1. 대림타운 17건, 중위값 2.60억\n2. 동래래",
-   "comments_count": 1,
-   "like_count": 2,
-   "media_product_type": "FEED",
-   "media_type": "CAROUSEL_ALBUM",
-   "permalink": "https://www.instagram.com/p/Dg6ammYDLOH/",
-   "timestamp": "2026-12-14T02:47:46+0000",
-   "comments": [
-    {
-     "text": "#부부공 #부산부동산공부방 #부산실거래 #부산아파트 #",
-     "username": "bubugong_official",
-     "timestamp": "2026-12-14T02:47:50+0000"
-    }
-   ]
-  },
-  {
-   "id": "18133743772869597",
-   "caption": "해운대 그린시티 선도지구, 선정 1년 동안 집값은 얼마나 움직였을까요?\n\n좌동 LG·대림1차·두산1차 4,6",
-   "comments_count": 0,
-   "like_count": 0,
-   "media_product_type": "REELS",
-   "media_type": "VIDEO",
-   "permalink": "https://www.instagram.com/reel/Dg33YCvzXU6/",
-   "timestamp": "2026-12-13T03:01:52+0000"
-  },
-  {
-   "id": "18500209351105133",
-   "caption": "해운대 그린시티 선도지구, 선정 1년 동안 집값은 얼마나 움직였을까요?\n\n좌동 LG·대림1차·두산1차 4,6",
-   "comments_count": 1,
-   "like_count": 0,
-   "media_product_type": "FEED",
-   "media_type": "CAROUSEL_ALBUM",
-   "permalink": "https://www.instagram.com/p/Dg33V1DjOGI/",
-   "timestamp": "2026-12-13T03:01:13+0000",
-   "comments": [
-    {
-     "text": "#부부공 #부산부동산공부방 #해운대그린시티 #좌동재건축",
-     "username": "bubugong_official",
-     "timestamp": "2026-12-13T03:01:17+0000"
-    }
-   ]
-  },
-  {
-   "id": "18146545084624057",
-   "caption": "같은 5억대 84타입, 구축 대단지와 신축 나홀로 중 어디를 고를까요?\n\nA 구서 롯데캐슬골드 1단지: 20",
-   "comments_count": 0,
-   "like_count": 2,
-   "media_product_type": "REELS",
-   "media_type": "VIDEO",
-   "permalink": "https://www.instagram.com/reel/Dg1Rv2dBbC3/",
-   "timestamp": "2026-12-12T02:54:35+0000"
-  },
-  {
-   "id": "18110129516629897",
-   "caption": "같은 5억대 84타입, 구축 대단지와 신축 나홀로 중 어디를 고를까요?\n\nA 구서 롯데캐슬골드 1단지: 20",
-   "comments_count": 1,
-   "like_count": 2,
-   "media_product_type": "FEED",
-   "media_type": "CAROUSEL_ALBUM",
-   "permalink": "https://www.instagram.com/p/Dg1RssigN8l/",
-   "timestamp": "2026-12-12T02:53:46+0000",
-   "comments": [
-    {
-     "text": "#부부공 #부산부동산공부방 #부산아파트 #구서동아파트 ",
-     "username": "bubugong_official",
-     "timestamp": "2026-12-12T02:53:51+0000"
-    }
-   ]
   }
  ],
- "fetched_at": "2026-12-17T07:40:08.377350+09:00"
+ "fetched_at": "2026-12-18T19:09:04.592682+09:00"
 }
