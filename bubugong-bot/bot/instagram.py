@@ -279,7 +279,7 @@ def account_insights(days=7, n_media=12):
     (작은 계정은 시간당 호출 한도가 작아서, 이 명령이 업로드를 막지 않게)."""
     import time as _t
     uid = os.environ.get("IG_USER_ID", "").strip()
-    res = {"profile": _get(uid, fields="username,followers_count,follows_count,media_count"), "account_errors": {}}
+    res = {"profile": _get(uid, fields="username,name,biography,website,profile_picture_url,followers_count,follows_count,media_count"), "account_errors": {}}
     until = int(_t.time())
     try:
         body = _get(f"{uid}/insights", metric="reach,views,profile_views,website_clicks,accounts_engaged,total_interactions,"
