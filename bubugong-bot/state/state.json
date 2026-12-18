@@ -191,7 +191,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-18-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 171,
+   "images_hash": "e01f6bbc2879fb78",
+   "reported_at": "2026-12-18T15:07+09:00"
   }
  },
  "dm_done": [
