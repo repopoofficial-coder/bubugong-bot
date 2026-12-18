@@ -38,7 +38,9 @@ cd /home/claude/busan/insta
 - 실행: `python3 make_week_MMDD.py` → `out_posts/날짜/`(01~06.png, caption.txt, comment.txt, report.txt, reel.mp4)와
   `/home/claude/repo-bot/docs/r/날짜-slug.html`(분석표) 생성.
 - 릴스(2026-12-17 결정): 카드 넘김 영상이 아니라 **요약 표지 한 장을 8~9초로 움직인 영상**(`make_summary_reel.build(spec)`, 템플릿이 summary.json과 reel.mp4를 자동 생성). 제목 → 숫자 3칸 차례로 → 한 줄 결론 → '게시물 · 분석표 DM' 안내. 다른 스크립트로 만든 게시물도 summary.json(chip·kicker·title·nums·line·paper)을 만들어 같은 방식으로.
-- 장 구성(6장): ① `c.summary_cover`(요약 표지: 큰 제목 + 숫자 3칸 + 한 줄 결론) ②~⑤ `c.page` 본문 ⑥ 정리 + 분석표 안내(note=투자 권유 아님).
+- **후킹 첫 장(2026-12-18 사용자 확정)**: 1장 = `c.hook_plain(문장)` 흰 바탕·로고/칩/근거 없음, 문장만 Black Han Sans 150px, 핵심 말만 노랑 형광(`<span class="hl">`). 3~4줄, 숫자로 증명되는 말, 결론은 다 말하지 않기(궁금증·통념 뒤집기·손해 틀). 투자 권유·정치·과장 금지. 그 뒤가 요약 표지와 본문.
+  summary.json 에 `hook`(같은 문장), `hook_plain: true` → 릴스 첫 1.3초도 같은 흰 화면. 캡션 첫 줄 = 같은 문장(태그 없이).
+- 장 구성(6장 + 후킹 1장 = 7장): ① `c.summary_cover`(요약 표지: 큰 제목 + 숫자 3칸 + 한 줄 결론) ②~⑤ `c.page` 본문 ⑥ 정리 + 분석표 안내(note=투자 권유 아님).
 - 표지 색: 짝수일 흰 표지, 홀수일 노랑 표지(번갈아). 노랑만 연속으로 쓰지 않는다(사용자 지시: 전부 노랑이면 눈 아픔). make_week 템플릿의 SC()가 자동 처리.
 - 숫자 3칸·한 줄 결론은 표지만 봐도 결론이 보이게. 표지 제목 글꼴(Black Han Sans)에 ㎡ 금지(84타입으로), "TOP5"처럼 숫자 5를 영문 뒤에 붙이지 않는다.
 - 막대(`c.bars`)는 최대 5개, 표(`c.rows`) 오른쪽 값은 짧게(한 줄).

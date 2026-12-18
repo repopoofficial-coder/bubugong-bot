@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 9% 늘었고, 같은 단지끼리 보면 값은 거의 그대로였어요.",
- "paper": true
+ "paper": true,
+ "hook": "북구는<br><span class=\"hl\">더 팔렸는데</span><br>값은 그대로",
+ "hook_plain": true
 }

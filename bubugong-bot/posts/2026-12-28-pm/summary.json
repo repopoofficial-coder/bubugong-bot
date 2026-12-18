@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 10% 줄었고, 같은 단지끼리 보면 값은 1.0% 올랐어요.",
- "paper": true
+ "paper": true,
+ "hook": "동구 아파트,<br>올해 <span class=\"hl\">543채</span>만<br>팔렸어요",
+ "hook_plain": true
 }

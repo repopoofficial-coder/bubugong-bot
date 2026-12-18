@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 6% 늘었고, 같은 단지끼리 보면 값은 1.3% 올랐어요.",
- "paper": true
+ "paper": true,
+ "hook": "중구 아파트,<br>1년에<br><span class=\"hl\">115채</span> 팔렸어요",
+ "hook_plain": true
 }

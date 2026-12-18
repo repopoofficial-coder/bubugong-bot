@@ -20,5 +20,7 @@
   ]
  ],
  "line": "84타입 값은 300만원 차이로 거의 같아요. 동네 안 신축·구축 차이가 더 커요.",
- "paper": true
+ "paper": true,
+ "hook": "같은 5억대인데<br>사직만<br><span class=\"hl\">올랐어요</span>",
+ "hook_plain": true
 }

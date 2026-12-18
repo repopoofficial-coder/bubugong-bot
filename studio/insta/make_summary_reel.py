@@ -84,6 +84,47 @@ def wrap(text, f, max_w):
     return out
 
 
+HOOK = 1.6  # 후킹 문장만 크게 보여 주는 시간(초)
+
+
+def hook_frame(spec, bg):
+    """첫 화면: 후킹 문장만 크게(형광 부분은 검정 상자·노랑 글씨, 흰 바탕이면 노랑 상자)."""
+    plain = spec.get('hook_plain')  # 흰 바탕·로고/칩 없이 문장만
+    if plain:
+        bg = (255, 255, 255)
+    im = Image.new('RGB', (W, H), bg)
+    d = ImageDraw.Draw(im)
+    lines = title_runs(spec['hook'])
+    for size in range(170, 80, -6):
+        f = font('bhs', size)
+        if all(sum(f.getlength(t) for t, _ in ln) + 40 <= R - L for ln in lines):
+            break
+    lh = int(size * 1.32)
+    y = int((TOP + 1560) / 2 - lh * len(lines) / 2)
+    box, ink2 = ((17, 17, 17), Y) if bg == Y else (Y, INK)
+    if plain:
+        box, ink2 = Y, INK
+    fc = font('Bold', 38)  # 브랜드 칩(본문과 같은 자리)
+    cw = fc.getlength(spec['chip']) + 60
+    ct = y - 170
+    if not plain:
+        d.rounded_rectangle([L, ct, L + cw, ct + 72], radius=36, fill=INK)
+        d.text((L + 30, ct + 36), spec['chip'], font=fc, fill=(255, 255, 255), anchor='lm')
+    for ln in lines:
+        x = L
+        for txt, is_hl in ln:
+            wtxt = f.getlength(txt)
+            bb = d.textbbox((x, y), txt, font=f)
+            if is_hl:
+                d.rectangle([x - 12, bb[1] - 18, x + wtxt + 12, bb[3] + 18], fill=box)
+                d.text((x, y), txt, font=f, fill=ink2)
+            else:
+                d.text((x, y), txt, font=f, fill=INK)
+            x += wtxt
+        y += lh
+    return im
+
+
 def build(spec, out, dur=DUR):
     bg = PAPER if spec.get('paper') else Y
     hl = Y if spec.get('paper') else (255, 255, 255)
@@ -127,8 +168,15 @@ def build(spec, out, dur=DUR):
                              '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
                              '-c:a', 'aac', '-b:a', '128k',
                              '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    for i in range(int(dur * FPS)):
+    hook_im = hook_frame(spec, bg) if spec.get('hook') else None
+    total = dur + (HOOK if hook_im else 0)
+    for i in range(int(total * FPS)):
         t = i / FPS
+        if hook_im:
+            if t < HOOK - 0.25:
+                proc.stdin.write(hook_im.tobytes())
+                continue
+            t -= HOOK
         im = base.copy()
         d = ImageDraw.Draw(im)
         # 제목: 아래에서 올라오며 나타남(첫 프레임부터 일부 보이게)
@@ -182,6 +230,8 @@ def build(spec, out, dur=DUR):
             bw = f_cta.getlength(cta) + 64
             d.rounded_rectangle([L, by, L + bw, by + 96], radius=16, fill=INK)
             d.text((L + 32, by + 48), cta, font=f_cta, fill=(255, 255, 255), anchor='lm')
+        if hook_im and t < 0:  # 후킹 → 본문 넘어가는 0.25초
+            im = Image.blend(hook_im, im, (t + 0.25) / 0.25)
         proc.stdin.write(im.tobytes())
     proc.stdin.close()
     proc.wait()

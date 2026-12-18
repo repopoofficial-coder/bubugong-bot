@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 10% 늘었고, 같은 단지끼리 보면 값은 2.5% 올랐어요.",
- "paper": true
+ "paper": true,
+ "hook": "부산진구는<br><span class=\"hl\">더 팔리고</span><br>더 올랐어요",
+ "hook_plain": true
 }

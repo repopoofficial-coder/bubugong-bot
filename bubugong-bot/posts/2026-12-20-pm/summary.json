@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 7% 줄었고, 같은 단지끼리 보면 값은 3.5% 올랐어요.",
- "paper": true
+ "paper": true,
+ "hook": "덜 팔렸는데<br><span class=\"hl\">더 비싸진</span><br>연제구",
+ "hook_plain": true
 }

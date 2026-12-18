@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년과 비슷했고, 같은 단지끼리 보면 값은 거의 그대로였어요.",
- "paper": true
+ "paper": true,
+ "hook": "사하구 84타입,<br><span class=\"hl\">2.55억</span>에<br>멈춰 있어요",
+ "hook_plain": true
 }

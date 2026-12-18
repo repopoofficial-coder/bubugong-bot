@@ -20,5 +20,7 @@
   ]
  ],
  "line": "분양까지 온 곳은 아직 소수예요. 값은 새 아파트가 끌어올려요.",
- "paper": true
+ "paper": true,
+ "hook": "원도심 재개발,<br>이번 달 분양은<br><span class=\"hl\">딱 2곳</span>",
+ "hook_plain": true
 }

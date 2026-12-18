@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 13% 줄었고, 같은 단지끼리 보면 값은 3.0% 올랐어요.",
- "paper": true
+ "paper": true,
+ "hook": "거래는 줄었는데<br>동래 집값은<br><span class=\"hl\">올랐어요</span>",
+ "hook_plain": true
 }

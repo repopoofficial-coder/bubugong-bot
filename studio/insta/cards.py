@@ -82,3 +82,24 @@ def summary_cover(chip, kicker, title, nums, line, paper=False):
     h = cover(chip, kicker, title, '', '저장해 두고 보세요 · 자세히는 →', extra=extra, paper=paper)
     return h.replace('<p style="margin-top:40px;font-size:36px;line-height:1.6;font-weight:500"></p>', '', 1).replace(
         'font-size:128px;line-height:1.12', 'font-size:112px;line-height:1.12', 1)
+
+
+def hook_cover(chip, hook, sub='', paper=False):
+    """후킹 표지(1장): 브랜드 노랑·Black Han Sans로 한 문장만 크게. 숫자는 2장(요약 표지)에서."""
+    from make_pinned_v2 import cover
+    mark = ('background:#FFE14D;color:#111' if paper else 'background:#111;color:#FFE14D')
+    hook = hook.replace('<span class="hl">', f'<span style="{mark};padding:0 14px;box-decoration-break:clone">')
+    h = cover(chip, '', hook, sub, '넘겨서 확인 →', paper=paper)
+    h = h.replace('font-size:128px;line-height:1.12', 'font-size:136px;line-height:1.16;word-break:keep-all', 1)
+    h = h.replace('top:290px">\n  <div style="font-size:34px;font-weight:700"></div>', 'top:250px">', 1)
+    return h
+
+
+def hook_plain(hook, note=''):
+    """흰 바탕 후킹 표지(로고·칩 없음): 문장만 크게, 핵심 말은 노랑 상자. 아래 작은 근거 한 줄."""
+    hook = hook.replace('<span class="hl">', '<span style="background:#FFE14D;padding:0 16px;box-decoration-break:clone">')
+    return (f'<body style="margin:0;width:1080px;height:1350px;background:#FFFFFF;position:relative;overflow:hidden">'
+            f'<div style="position:absolute;left:84px;right:84px;top:50%;transform:translateY(-55%)">'
+            f'<h1 class="bhs" style="margin:0;font-size:150px;line-height:1.22;letter-spacing:-0.02em;color:#111;word-break:keep-all">{hook}</h1></div>'
+            + (f'<div style="position:absolute;left:84px;right:84px;bottom:90px;font-size:30px;color:#555">{note}</div>' if note else '')
+            + '</body>')

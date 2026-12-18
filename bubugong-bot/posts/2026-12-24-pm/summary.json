@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 14% 줄었고, 같은 단지끼리 보면 값은 2.0% 내렸어요.",
- "paper": true
+ "paper": true,
+ "hook": "사상구 집값,<br>올해는<br><span class=\"hl\">내렸어요</span>",
+ "hook_plain": true
 }

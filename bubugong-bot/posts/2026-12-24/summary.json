@@ -20,5 +20,7 @@
   ]
  ],
  "line": "같은 동네에서도 10년 안 된 아파트는 20년 넘은 아파트의 두 배쯤이에요.",
- "paper": true
+ "paper": true,
+ "hook": "같은 동네인데<br><span class=\"hl\">2배</span> 차이 나는<br>아파트",
+ "hook_plain": true
 }

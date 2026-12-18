@@ -20,5 +20,7 @@
   ]
  ],
  "line": "거래는 작년보다 12% 줄었고, 같은 단지끼리 보면 값은 거의 그대로였어요.",
- "paper": true
+ "paper": true,
+ "hook": "금정구 집값,<br>1년 내내<br><span class=\"hl\">제자리</span>",
+ "hook_plain": true
 }
