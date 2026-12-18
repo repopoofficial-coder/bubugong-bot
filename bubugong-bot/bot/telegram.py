@@ -52,6 +52,12 @@ class Telegram:
             return self._call("sendVideo", {"chat_id": self.chat_id, "caption": caption[:1000],
                                             "supports_streaming": "true"}, {"video": f})["message_id"]
 
+    def send_document(self, path, caption=""):
+        """원본 그대로(텔레그램이 다시 압축하지 않게) 파일로 보낸다."""
+        with open(path, "rb") as f:
+            return self._call("sendDocument", {"chat_id": self.chat_id, "caption": caption[:1000],
+                                               "disable_content_type_detection": "true"}, {"document": f})["message_id"]
+
     def remove_buttons(self, message_id):
         try:
             self._call("editMessageReplyMarkup", {"chat_id": self.chat_id, "message_id": message_id,

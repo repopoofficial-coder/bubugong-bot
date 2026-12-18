@@ -121,7 +121,11 @@ def build(spec, out, dur=DUR):
     T_TITLE, T_NUMS, STEP, T_LINE, T_CTA = 0.0, 0.9, 1.0, 4.3, 5.6
     proc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                              '-i', '-', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest',
-                             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k',
+                             '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-tune', 'animation',
+                             # 화면이 단순해 crf로는 0.25Mbps까지 떨어져 인스타 재압축 때 뭉개짐 → 비트레이트를 높게 고정
+                             '-b:v', '8M', '-minrate', '8M', '-maxrate', '8M', '-bufsize', '8M', '-x264-params', 'nal-hrd=cbr:force-cfr=1',
+                             '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                             '-c:a', 'aac', '-b:a', '128k',
                              '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for i in range(int(dur * FPS)):
         t = i / FPS

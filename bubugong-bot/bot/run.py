@@ -397,9 +397,10 @@ def send_preview(tg, day, rec, revised=False):
     if report_url_of(day):
         text += f"\n\n📊 분석표 (댓글 '분석표' → 자동 DM)\n{report_url_of(day)}"
     if reel_of(day) and reel_manual():
-        text += "\n\n🎬 릴스는 직접 올려 주세요: 위 영상 저장 → 인스타 앱 릴스 → 인기 음원 → 바로 아래 메시지의 캡션 붙여넣기"
+        text += "\n\n🎬 릴스는 직접 올려 주세요: 아래 '원본 파일' 저장 → 인스타 앱 릴스 → 인기 음원 → 바로 아래 메시지의 캡션 붙여넣기"
         try:
-            tg.send_video(str(reel_of(day)), f"🎬 {day} 릴스 (저장해서 앱으로 올리기)")
+            tg.send_video(str(reel_of(day)), f"🎬 {day} 릴스 미리보기")
+            tg.send_document(str(reel_of(day)), "⬇️ 올리기용 원본 파일 (화질 그대로) — 이 파일을 저장해서 올려 주세요")
             tg.send_message((reel_caption_of(day, rec) + ("\n\n" + comment_of(day) if comment_of(day) else ""))[:4000])  # 길게 눌러 복사(해시태그 포함)
         except Exception as e:
             text += f" — 영상 전송 실패: {str(e)[:80]}"

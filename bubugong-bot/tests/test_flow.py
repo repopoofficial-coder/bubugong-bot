@@ -30,6 +30,10 @@ class FakeTG:
         self.videos = getattr(self, "videos", []) + [path]
         return 1
 
+    def send_document(self, path, caption=""):
+        self.videos = getattr(self, "videos", []) + [path]
+        return 1
+
     def remove_buttons(self, mid):
         self.removed.append(mid)
 
