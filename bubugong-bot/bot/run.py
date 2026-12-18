@@ -160,6 +160,13 @@ def publish(tg, day, rec, reason):
             except Exception as e:
                 msg += f"\n⚠️ 릴스 업로드 실패: {str(e)[:200]}"
                 rec["reel_error"] = str(e)[:300]
+        stories = sorted(post_dir(day).glob("story_*.png"))
+        if stories and os.environ.get("STORY_MODE", "auto") != "off":  # 스토리 실패해도 게시는 성공으로 둔다
+            try:
+                rec["story_ids"] = instagram.publish_story([str(p) for p in stories], day)
+                msg += f"\n📱 스토리 {len(rec['story_ids'])}장 올렸어요 (게시물 공유 스티커는 앱에서 직접 붙이면 더 좋아요)"
+            except Exception as e:
+                msg += f"\n⚠️ 스토리 업로드 실패: {str(e)[:150]}"
         rec["media_ids"] = [m for m in rec["media_ids"] if m]
         rec["report_url"] = report_url_of(day)
         rec["published_at"] = datetime.now(KST).isoformat(timespec="minutes")

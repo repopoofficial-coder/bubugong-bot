@@ -305,3 +305,15 @@ def test_manual_reel_mode_sends_video_and_skips_publish(monkeypatch):
     assert tg.videos and any("릴스" in str(x) for x in tg.sent)
     R.tick(tg, at("11:00"))
     assert status() == "published" and not reels and "직접 올려" in tg.last()
+
+
+def test_stories_published_after_carousel(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "0")
+    (R.post_dir(DAY) / "story_01.png").write_bytes(b"x")
+    (R.post_dir(DAY) / "story_02.png").write_bytes(b"x")
+    got = []
+    monkeypatch.setattr(IG, "publish", lambda *a, **k: "https://p/1")
+    monkeypatch.setattr(IG, "publish_story", lambda imgs, day: got.append(len(imgs)) or ["s1", "s2"])
+    tg = FakeTG()
+    R.tick(tg, at("07:30")); R.tick(tg, at("11:00"))
+    assert status() == "published" and got == [2] and "스토리 2장" in tg.last()

@@ -54,6 +54,7 @@ jobs:
           DRY_RUN: ${{ vars.DRY_RUN || '1' }}
           REEL_TO_FEED: ${{ vars.REEL_TO_FEED || '0' }}
           REEL_MODE: ${{ vars.REEL_MODE || 'manual' }}
+          STORY_MODE: ${{ vars.STORY_MODE || 'auto' }}
         run: |
           touch bot/__init__.py
           mkdir -p state posts

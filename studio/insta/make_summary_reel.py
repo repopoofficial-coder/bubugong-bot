@@ -235,7 +235,18 @@ def build(spec, out, dur=DUR):
         proc.stdin.write(im.tobytes())
     proc.stdin.close()
     proc.wait()
+    stories(out, spec, total)
     return out
+
+
+def stories(mp4, spec, total):
+    """스토리용 9:16 이미지 2장(같은 폴더): 1) 후킹 화면 2) 마지막 요약+DM 안내 화면. reel.mp4 옆에만 만든다."""
+    import os
+    if os.path.basename(mp4) != 'reel.mp4':
+        return
+    d = os.path.dirname(mp4)
+    for name, t in (('story_01.png', 0.4 if spec.get('hook') else total - 0.2), ('story_02.png', total - 0.2)):
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{t:.2f}', '-i', mp4, '-frames:v', '1', os.path.join(d, name)], check=True)
 
 
 if __name__ == '__main__':

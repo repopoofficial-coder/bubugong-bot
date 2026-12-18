@@ -182,6 +182,18 @@ def _finish(media_id, comment):
 
 
 # ---------------------------------------------------------------- reels
+def publish_story(images, day="post"):
+    """9:16 이미지를 스토리로 차례로 올린다(스티커·링크는 API로 못 붙임). 반환: 올린 스토리 id 목록."""
+    ig = me()["user_id"]
+    urls = public_urls(to_jpeg(images, f"{day}-story"))
+    ids = []
+    for u in urls:
+        cid = _post(f"{ig}/media", media_type="STORIES", image_url=u)["id"]
+        _wait_ready(cid)
+        ids.append(_post(f"{ig}/media_publish", creation_id=cid)["id"])
+    return ids
+
+
 def publish_reel(video, caption, day="post", comment=None):
     """mp4(1080x1920) → 릴스 게시. 기본은 릴스 탭에만(같은 내용 카드뉴스와 피드 그리드에 겹치지 않게).
     피드에도 올리려면 REEL_TO_FEED=1. 반환: 링크(+첫 댓글 메모)."""
