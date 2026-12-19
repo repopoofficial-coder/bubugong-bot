@@ -207,13 +207,24 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-19": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 187,
    "images_hash": "3597a50bac682646",
    "reported_at": "2026-12-19T06:57+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-19T11:42+09:00"
+   "retry_at": "2026-12-19T11:42+09:00",
+   "permalink": "https://www.instagram.com/p/DhHOoq8mlmu/",
+   "media_ids": [
+    "17918405853285946"
+   ],
+   "story_ids": [
+    "18118818131147951",
+    "18405311098167088"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-19-myeongji-jeonggwan.html",
+   "published_at": "2026-12-19T11:55+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-19-pm": {
    "status": "new"
@@ -240,7 +251,8 @@
   "18149260888597487": 1,
   "17933795733434439": 1,
   "18147646183741443": 1,
-  "18109077755529579": 1
+  "18109077755529579": 1,
+  "17918405853285946": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
