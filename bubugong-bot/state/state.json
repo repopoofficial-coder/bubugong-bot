@@ -227,10 +227,11 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-19-pm": {
-   "status": "reported",
+   "status": "failed",
    "buttons_msg": 205,
    "images_hash": "02804fc39f81b2cf",
-   "reported_at": "2026-12-19T15:22+09:00"
+   "reported_at": "2026-12-19T15:22+09:00",
+   "error": "캐러셀은 최대 10장입니다"
   }
  },
  "dm_done": [
