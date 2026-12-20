@@ -90,7 +90,7 @@ def images_of(day):
     d = post_dir(day)
     if not d.exists():
         return []
-    return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGE_EXT)
+    return sorted(p for p in d.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith("story_"))  # 스토리용 이미지는 카드뉴스에서 제외
 
 
 def caption_of(day, rec):

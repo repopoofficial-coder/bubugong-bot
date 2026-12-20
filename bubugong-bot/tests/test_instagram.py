@@ -317,3 +317,4 @@ def test_stories_published_after_carousel(monkeypatch):
     tg = FakeTG()
     R.tick(tg, at("07:30")); R.tick(tg, at("11:00"))
     assert status() == "published" and got == [2] and "스토리 2장" in tg.last()
+    assert all(not p.name.startswith("story_") for p in R.images_of(DAY))  # 스토리 이미지가 카드뉴스에 섞이지 않는다
