@@ -238,10 +238,13 @@
    "missing_notified": true
   },
   "2026-12-20-pm": {
-   "status": "reported",
+   "status": "retry_wait",
    "buttons_msg": 221,
    "images_hash": "5d6dcc1f96fb942e",
-   "reported_at": "2026-12-20T15:24+09:00"
+   "reported_at": "2026-12-20T15:24+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)",
+   "retries": 1,
+   "retry_at": "2026-12-20T18:46+09:00"
   }
  },
  "dm_done": [
