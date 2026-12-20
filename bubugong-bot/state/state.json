@@ -256,6 +256,15 @@
    "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-20-pm-yeonje-2026.html",
    "published_at": "2026-12-20T18:47+09:00",
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
+  },
+  "2026-12-21": {
+   "status": "reported",
+   "buttons_msg": 235,
+   "images_hash": "d1f2b05f62922287",
+   "reported_at": "2026-12-21T06:31+09:00"
+  },
+  "2026-12-21-pm": {
+   "status": "new"
   }
  },
  "dm_done": [
@@ -263,7 +272,7 @@
   "18124201963981708",
   "18138530401673380"
  ],
- "reco_day": "2026-12-20",
+ "reco_day": "2026-12-21",
  "reco_seen": [],
  "comment_counts": {
   "18003934407029767": 1,
