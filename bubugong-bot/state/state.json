@@ -278,7 +278,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-21-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 249,
+   "images_hash": "8df67a0d01e13434",
+   "reported_at": "2026-12-21T15:49+09:00"
   }
  },
  "dm_done": [
