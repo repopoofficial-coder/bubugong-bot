@@ -258,13 +258,24 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-21": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 235,
    "images_hash": "d1f2b05f62922287",
    "reported_at": "2026-12-21T06:31+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-21T12:11+09:00"
+   "retry_at": "2026-12-21T12:11+09:00",
+   "permalink": "https://www.instagram.com/p/DhMbmC1jJtD/",
+   "media_ids": [
+    "18003123813048463"
+   ],
+   "story_ids": [
+    "17920037796354004",
+    "18151926640599029"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-21-top5-2026.html",
+   "published_at": "2026-12-21T12:37+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-21-pm": {
    "status": "new"
@@ -293,7 +304,8 @@
   "18147646183741443": 1,
   "18109077755529579": 1,
   "17918405853285946": 1,
-  "17962401312278511": 1
+  "17962401312278511": 1,
+  "18003123813048463": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
