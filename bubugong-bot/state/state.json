@@ -300,13 +300,26 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-22": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 260,
    "images_hash": "b2a71e2d4f842da2",
    "reported_at": "2026-12-22T07:06+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-22T11:57+09:00"
+   "retry_at": "2026-12-22T11:57+09:00",
+   "permalink": "https://www.instagram.com/p/DhO-sxeFJI0/",
+   "media_ids": [
+    "18407517124200226",
+    "17934088404435519"
+   ],
+   "reel_link": "https://www.instagram.com/reel/DhPEKtet35j/",
+   "story_ids": [
+    "17878375131602204",
+    "17930349405447781"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-22-old-downtown.html",
+   "published_at": "2026-12-22T12:16+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-22-pm": {
    "status": "new"
@@ -337,7 +350,8 @@
   "17918405853285946": 1,
   "17962401312278511": 1,
   "18003123813048463": 1,
-  "18128461211473388": 1
+  "18128461211473388": 1,
+  "18407517124200226": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
