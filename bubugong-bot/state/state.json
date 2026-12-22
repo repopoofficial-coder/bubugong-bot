@@ -322,7 +322,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-22-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 274,
+   "images_hash": "51677f0f18dc7c7c",
+   "reported_at": "2026-12-22T15:35+09:00"
   }
  },
  "dm_done": [
