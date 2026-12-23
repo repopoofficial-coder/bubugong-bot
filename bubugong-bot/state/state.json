@@ -344,13 +344,26 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-23": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 285,
    "images_hash": "3713d1df4d0efbcf",
    "reported_at": "2026-12-23T07:01+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-23T11:55+09:00"
+   "retry_at": "2026-12-23T11:55+09:00",
+   "permalink": "https://www.instagram.com/p/DhRjRdPF4tD/",
+   "media_ids": [
+    "18132926455982579",
+    "18102900374222851"
+   ],
+   "reel_link": "https://www.instagram.com/reel/DhRomHmOpzk/",
+   "story_ids": [
+    "18028955654941187",
+    "18107094479058681"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-23-metro-plan2.html",
+   "published_at": "2026-12-23T12:13+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-23-pm": {
    "status": "new"
@@ -383,7 +396,8 @@
   "18003123813048463": 1,
   "18128461211473388": 1,
   "18407517124200226": 1,
-  "18114662956918042": 1
+  "18114662956918042": 1,
+  "18132926455982579": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
