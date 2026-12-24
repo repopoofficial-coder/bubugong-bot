@@ -410,7 +410,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-24-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 324,
+   "images_hash": "c4797d12967e576b",
+   "reported_at": "2026-12-24T15:37+09:00"
   }
  },
  "dm_done": [
