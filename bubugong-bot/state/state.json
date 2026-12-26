@@ -520,7 +520,8 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-27": {
-   "status": "new"
+   "status": "new",
+   "missing_notified": true
   },
   "2026-12-27-pm": {
    "status": "new"
@@ -531,7 +532,7 @@
   "18124201963981708",
   "18138530401673380"
  ],
- "reco_day": "2026-12-26",
+ "reco_day": "2026-12-27",
  "reco_seen": [],
  "comment_counts": {
   "18003934407029767": 1,
