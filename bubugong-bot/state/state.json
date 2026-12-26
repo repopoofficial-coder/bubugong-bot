@@ -498,10 +498,13 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-26-pm": {
-   "status": "reported",
+   "status": "retry_wait",
    "buttons_msg": 374,
    "images_hash": "e63fa56f4be0d6ef",
-   "reported_at": "2026-12-26T15:07+09:00"
+   "reported_at": "2026-12-26T15:07+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)",
+   "retries": 1,
+   "retry_at": "2026-12-26T18:50+09:00"
   }
  },
  "dm_done": [
