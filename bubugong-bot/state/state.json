@@ -476,13 +476,26 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-26": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 360,
    "images_hash": "d6b1555f1b241305",
    "reported_at": "2026-12-26T06:58+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-26T12:06+09:00"
+   "retry_at": "2026-12-26T12:06+09:00",
+   "permalink": "https://www.instagram.com/p/DhZTD8Cmmam/",
+   "media_ids": [
+    "18066581195803481",
+    "18126567383090512"
+   ],
+   "reel_link": "https://www.instagram.com/reel/DhZXtA_xWrA/",
+   "story_ids": [
+    "18107147444441934",
+    "18121708916020170"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-26-yeonsan-sajik.html",
+   "published_at": "2026-12-26T12:20+09:00",
+   "published_reason": "자동 재시도 1회차"
   },
   "2026-12-26-pm": {
    "status": "new"
@@ -521,7 +534,8 @@
   "18066406505807863": 1,
   "18149756513503928": 1,
   "18232783486339327": 1,
-  "18175713622467973": 1
+  "18175713622467973": 1,
+  "18066581195803481": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
