@@ -476,10 +476,13 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2026-12-26": {
-   "status": "reported",
+   "status": "retry_wait",
    "buttons_msg": 360,
    "images_hash": "d6b1555f1b241305",
-   "reported_at": "2026-12-26T06:58+09:00"
+   "reported_at": "2026-12-26T06:58+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)",
+   "retries": 1,
+   "retry_at": "2026-12-26T12:06+09:00"
   },
   "2026-12-26-pm": {
    "status": "new"
