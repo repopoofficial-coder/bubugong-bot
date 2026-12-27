@@ -524,7 +524,10 @@
    "missing_notified": true
   },
   "2026-12-27-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 389,
+   "images_hash": "377cbc9017278d0e",
+   "reported_at": "2026-12-27T15:26+09:00"
   }
  },
  "dm_done": [
