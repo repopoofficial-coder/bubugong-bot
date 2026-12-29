@@ -612,7 +612,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-29-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 440,
+   "images_hash": "cf16010df806e4bd",
+   "reported_at": "2026-12-29T15:14+09:00"
   }
  },
  "dm_done": [
