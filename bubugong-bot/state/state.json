@@ -722,7 +722,10 @@
    "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   },
   "2027-01-01": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 500,
+   "images_hash": "cf250602fc6f3c0c",
+   "reported_at": "2027-01-01T07:00+09:00"
   }
  },
  "dm_done": [
@@ -730,7 +733,7 @@
   "18124201963981708",
   "18138530401673380"
  ],
- "reco_day": "2026-12-31",
+ "reco_day": "2027-01-01",
  "reco_seen": [],
  "comment_counts": {
   "18003934407029767": 1,
