@@ -700,7 +700,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-31-pm": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 489,
+   "images_hash": "9e85f6aa3a480b9a",
+   "reported_at": "2026-12-31T15:42+09:00"
   }
  },
  "dm_done": [
