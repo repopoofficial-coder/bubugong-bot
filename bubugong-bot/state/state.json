@@ -700,13 +700,26 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2026-12-31-pm": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 489,
    "images_hash": "9e85f6aa3a480b9a",
    "reported_at": "2026-12-31T15:42+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2026-12-31T18:58+09:00"
+   "retry_at": "2026-12-31T18:58+09:00",
+   "permalink": "https://www.instagram.com/p/Dhm6JfLjay9/",
+   "media_ids": [
+    "17951030760086372",
+    "18014294940006936"
+   ],
+   "reel_link": "https://www.instagram.com/reel/Dhm_JmKsQ3o/",
+   "story_ids": [
+    "18613569613071410",
+    "18514270933103280"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2026-12-31-pm-yeongdo-2026.html",
+   "published_at": "2026-12-31T19:14+09:00",
+   "published_reason": "🌆 [저녁 게시물] 자동 재시도 1회차"
   }
  },
  "dm_done": [
@@ -752,7 +765,8 @@
   "18135730702831488": 1,
   "18082644416770867": 1,
   "18004026105077195": 1,
-  "18123264740090704": 1
+  "18123264740090704": 1,
+  "17951030760086372": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
