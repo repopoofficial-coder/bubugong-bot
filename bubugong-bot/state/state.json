@@ -744,7 +744,10 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2027-01-02": {
-   "status": "new"
+   "status": "reported",
+   "buttons_msg": 512,
+   "images_hash": "8d948fa491144e27",
+   "reported_at": "2027-01-02T06:57+09:00"
   }
  },
  "dm_done": [
@@ -752,7 +755,7 @@
   "18124201963981708",
   "18138530401673380"
  ],
- "reco_day": "2027-01-01",
+ "reco_day": "2027-01-02",
  "reco_seen": [],
  "comment_counts": {
   "18003934407029767": 1,
