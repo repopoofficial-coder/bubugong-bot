@@ -744,10 +744,13 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2027-01-02": {
-   "status": "reported",
+   "status": "retry_wait",
    "buttons_msg": 512,
    "images_hash": "8d948fa491144e27",
-   "reported_at": "2027-01-02T06:57+09:00"
+   "reported_at": "2027-01-02T06:57+09:00",
+   "error": "Instagram 오류: Application request limit reached (code 4)",
+   "retries": 1,
+   "retry_at": "2027-01-02T11:54+09:00"
   }
  },
  "dm_done": [
