@@ -744,13 +744,26 @@
    "published_reason": "자동 재시도 1회차"
   },
   "2027-01-02": {
-   "status": "retry_wait",
+   "status": "published",
    "buttons_msg": 512,
    "images_hash": "8d948fa491144e27",
    "reported_at": "2027-01-02T06:57+09:00",
    "error": "Instagram 오류: Application request limit reached (code 4)",
    "retries": 1,
-   "retry_at": "2027-01-02T11:54+09:00"
+   "retry_at": "2027-01-02T11:54+09:00",
+   "permalink": "https://www.instagram.com/p/DhrTJP4JVPU/",
+   "media_ids": [
+    "18130446658922380",
+    "18112942433357623"
+   ],
+   "reel_link": "https://www.instagram.com/reel/DhrYWwHBG3Y/",
+   "story_ids": [
+    "18001358844070693",
+    "18228109714353886"
+   ],
+   "report_url": "https://repopoofficial-coder.github.io/bubugong-bot/r/2027-01-02-hwamyeong-myeongji.html",
+   "published_at": "2027-01-02T12:11+09:00",
+   "published_reason": "자동 재시도 1회차"
   }
  },
  "dm_done": [
@@ -798,7 +811,8 @@
   "18004026105077195": 1,
   "18123264740090704": 1,
   "17951030760086372": 1,
-  "18042698009891329": 1
+  "18042698009891329": 1,
+  "18130446658922380": 1
  },
  "dm_users": [
   "18140197651658446:jejunnnnnnnn",
